@@ -1,11 +1,4 @@
-/**
- * Контракт сборки чанков: тяжёлая работа не сваливается в один кадр.
- *
- * Раньше при пересечении границы региона в одном кадре собирались земля и дно
- * сразу у всех резидентных чанков — это давало заметный рывок. Теперь в кадре
- * собирается не больше одной структуры (земля или дно одного чанка), а уже
- * видимые чанки дорисовываются немедленно, чтобы не было «дырки» в мире.
- */
+/** Активная подлокация собирается один раз; соседние не создаются. */
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Engine, depthToU } from "../src/game/engine";
@@ -14,6 +7,7 @@ import { AquatoryStream } from "../src/game/render/aquatoryStream";
 import { LandRenderer } from "../src/game/render/land";
 import { SeabedRenderer } from "../src/game/render/seabed";
 import type { Frame } from "../src/game/render/frame";
+import { Scene } from "../src/game/render/scene";
 
 function stubCtx(width: number, height: number) {
   return new Proxy({} as Record<string, unknown>, {
@@ -66,7 +60,7 @@ function rig(t: { mock: { method: Function } }) {
   const engine = new Engine();
   engine.s.location = "bay";
   engine.s.spot = spotsOf("bay")[0].id;
-  const f = frame(engine, 7200, 720);
+  const f = frame(engine, 2400, 720);
   const origLand = LandRenderer.prototype.build;
   const origBed = SeabedRenderer.prototype.build;
   const counts = { land: 0, bed: 0 };
@@ -110,11 +104,69 @@ test("поток собирает не больше одной новой стр
 test("видимые чанки достраиваются в том же кадре — в мире нет дырок", (t) => {
   const { stream, f, counts } = rig(t);
   let visible = 0;
-  stream.update(f, 2300, 1280, 1);
+  stream.update(f, 1100, 1280, 1);
   stream.draw(f, () => {
     visible++;
   });
-  assert.ok(visible >= 2, "кадр накрывает два региона");
+  assert.equal(visible, 1, "рисуется только активная подлокация");
   assert.equal(counts.land, visible, "у каждого видимого чанка собрана земля");
   assert.equal(counts.bed, visible, "у каждого видимого чанка собрано дно");
+});
+
+test("смена места освобождает предыдущий рельеф и не создаёт соседей", (t) => {
+  const { stream, f, counts } = rig(t);
+  stream.update(f, 1800, 390, 1);
+  assert.deepEqual(stream.residentIds, [0]);
+  const firstTerrain: unknown[] = [];
+  stream.draw(f, (terrain) => firstTerrain.push(terrain));
+  f.e.s.spot = spotsOf("bay")[2].id;
+  f.spot = f.e.spot;
+  stream.update(f, 1800, 390, -1);
+  assert.deepEqual(stream.residentIds, [2]);
+  assert.equal(counts.land, 2);
+  assert.equal(counts.bed, 2);
+  stream.draw(f, (terrain) => assert.notEqual(terrain, firstTerrain[0]));
+  assert.equal(f.W, 2400);
+  assert.equal(f.chunkOffset, undefined);
+});
+
+test("размер окна, сезон, снег и качество инвалидируют геометрию ровно один раз", (t) => {
+  const { stream, f, counts } = rig(t);
+  stream.update(f, 0, 390, 1);
+  let expected = 1;
+  for (const change of [() => { f.H += 100; }, () => { f.quality = 1; }, () => { f.atmo = { ...f.atmo, snowCover: f.atmo.snowCover > 0.18 ? 0 : 0.9 }; }, () => { f.e.s.minutes += 7 * 1440; }]) {
+    change();
+    stream.update(f, 0, 390, 1);
+    expected++;
+    assert.equal(counts.land, expected);
+    assert.equal(counts.bed, expected);
+    stream.update(f, 600, 390, -1);
+    assert.equal(counts.land, expected);
+    assert.equal(counts.bed, expected);
+  }
+});
+
+test("dispose освобождает активное место, повторный запуск безопасен для StrictMode", (t) => {
+  const { stream, f, counts } = rig(t);
+  stream.update(f, 0, 390, 1);
+  stream.dispose();
+  stream.dispose();
+  assert.deepEqual(stream.residentIds, []);
+  assert.equal(stream.view, null);
+  assert.deepEqual(stream.rocks(), []);
+  stream.draw(f, () => assert.fail("освобождённое место не рисуется"));
+  stream.update(f, 0, 390, 1);
+  assert.equal(counts.land, 2);
+  assert.equal(counts.bed, 2);
+});
+
+test("подводные события получают мировые пиксели дна без повторного деления", () => {
+  const e = new Engine();
+  const f = frame(e, 2400, 720);
+  const scene = new Scene();
+  const fx = scene["fxScene"](f, 720);
+  for (const x of [240, 720, 1200, 2160]) {
+    assert.equal(fx.bedAt!(x), f.sY + f.depthPx(f.bedDepth!(x)));
+  }
+  scene.dispose();
 });

@@ -1,10 +1,10 @@
-import type { Engine } from "@/game/engine";
+import type { Engine, Trip } from "@/game/engine";
 import type { Scene } from "@/game/render/scene";
-import { regionAt, waterBedAt, waterRegions } from "@/game/aquatory";
+import { spotsOf } from "@/game/world";
 import { HABITAT_CUES, habitatActivityText } from "@/game/exploration";
 import { DEFAULT_SETTINGS, type Settings } from "@/game/settings";
 import { HoldControl } from "./HoldControl";
-import { memo, useEffect, useReducer, type CSSProperties } from "react";
+import { memo, useEffect, useMemo, useReducer, type CSSProperties } from "react";
 
 export const LocalNavigationPanel = memo(function LocalNavigationPanel({
   engine: e,
@@ -13,6 +13,7 @@ export const LocalNavigationPanel = memo(function LocalNavigationPanel({
   mobile = false,
   controls = DEFAULT_SETTINGS.controls,
   onSettings,
+  onTravel,
 }: {
   engine: Engine;
   scene: Scene;
@@ -20,6 +21,7 @@ export const LocalNavigationPanel = memo(function LocalNavigationPanel({
   mobile?: boolean;
   controls?: Settings["controls"];
   onSettings?: () => void;
+  onTravel?: (trip: Trip) => void;
 }) {
   const [, refresh] = useReducer((value: number) => value + 1, 0);
   useEffect(() => e.subscribeNavigation(refresh), [e]);
@@ -28,17 +30,17 @@ export const LocalNavigationPanel = memo(function LocalNavigationPanel({
     manual = mobile && controls.sailing === "arrows";
   const pos = n.nx * 1000,
     target = n.target === null || n.manual ? null : (n.target / W) * 1000;
-  const regions = waterRegions(e.s.location);
+  const regions = spotsOf(e.s.location);
   const targetDepth = Math.min(e.s.targetDepth, e.maxDepth);
-  const castSpot = regionAt(e.s.location, e.castNX() * W).spot;
+  const castSpot = e.spot;
   const activeHabitatCount = e.candidates(targetDepth).filter(({ fish }) => castSpot.bias.includes(fish.id)).length;
   const cue = HABITAT_CUES[castSpot.feature];
   const readoutTitle = castSpot.name === cue.title ? cue.title : `${castSpot.name} · ${cue.title}`;
-  const profile = Array.from(
+  const profile = useMemo(() => Array.from(
     { length: 121 },
     (_, i) =>
-      `${(i / 120) * 1000},${26 + (waterBedAt(e.s.location, (i / 120) * W) / e.loc.maxDepth) * 32}`,
-  ).join(" ");
+      `${(i / 120) * 1000},${26 + (e.bedAt(i / 120) / castSpot.maxDepth) * 32}`,
+  ).join(" "), [e, castSpot]);
   const state =
     n.state === "turning"
       ? "Разворачиваемся"
@@ -85,7 +87,7 @@ export const LocalNavigationPanel = memo(function LocalNavigationPanel({
     );
   return (
     <section
-      aria-label="Перемещение по акватории"
+      aria-label="Перемещение по подлокации"
       className={`zv-ui local-navigation ${landscape ? "local-navigation--land" : ""} ${manual ? "local-navigation--manual" : ""}`}
       style={
         {
@@ -131,15 +133,6 @@ export const LocalNavigationPanel = memo(function LocalNavigationPanel({
                   stroke="#d6d5ad"
                   strokeOpacity=".3"
                 />
-                {regions.slice(1).map((r, i) => (
-                  <path
-                    key={r.id}
-                    d={`M${((i + 1) / regions.length) * 1000} 8V60`}
-                    stroke="#c7b994"
-                    strokeDasharray="3 5"
-                    strokeOpacity=".4"
-                  />
-                ))}
                 {target !== null && (
                   <>
                     <path d={`M${pos} 20H${target}`} stroke="#dfc68f" strokeDasharray="5 6" />
@@ -155,21 +148,24 @@ export const LocalNavigationPanel = memo(function LocalNavigationPanel({
                   max="1000"
                   step="2"
                   value={Math.round(target ?? pos)}
-                  aria-label="Точка назначения в акватории"
+                  aria-label="Точка назначения в подлокации"
                   onChange={(ev) => e.navigateTo(Number(ev.target.value) / 1000)}
                 />
               )}
             </div>
-            <div className="local-navigation__regions" aria-label="Ориентиры акватории">
-              {regions.map((r, i) => (
-                <span
+            <div className="local-navigation__regions" aria-label="Подлокации акватории">
+              {regions.map((r) => (
+                <button
+                  type="button"
                   key={r.id}
                   className={e.spot.id === r.id ? "is-current" : ""}
-                  style={{ left: `${((i + 0.5) / regions.length) * 100}%` }}
+                  aria-current={e.spot.id === r.id ? "location" : undefined}
+                  disabled={e.spot.id === r.id || n.moving || !!e.navigationBlock || e.paused}
+                  onClick={() => onTravel ? onTravel({ kind: "loc", loc: e.s.location, spot: r.id }) : e.moveSpot(r.id)}
                   title={r.desc}
                 >
                   {r.name}
-                </span>
+                </button>
               ))}
             </div>
           </div>
@@ -213,7 +209,7 @@ export const LocalNavigationPanel = memo(function LocalNavigationPanel({
 
       <p className="local-navigation__hint">
         <span>{hint}</span>
-        <span>{pct} % акватории</span>
+        <span>{pct} % подлокации</span>
       </p>
     </section>
   );

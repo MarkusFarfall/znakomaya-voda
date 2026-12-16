@@ -1,7 +1,7 @@
 import { LocalNavigation, normalizeLocalPosition } from "./navigation";
 import { depthToU, uToDepth } from "./depth";
 import { nextSonarMode, normalizeSonarEnabled, normalizeSonarLevel, normalizeSonarMode, scanSonarBands, sonarIsActive, SONAR_MODE_LABEL, type SonarBand, type SonarMode } from "./sonar";
-import { normalizeWaterPosition, regionAt, regionDestination, waterWidth, waterBedAt, waterSwell } from "./aquatory";
+import { LOCAL_TRAVEL_MINUTES, normalizeSublocationPosition, sublocationBedAt, SUBLOCATION_SAVE_VERSION, toWaterPosition } from "./sublocations";
 import { currentAt } from "./waterPhysics";
 import { FISH, FISH_BY_ID, RARITY_INFO, VARIANT_INFO } from "./fish";
 import { BITE_WINDOWS, SURGE_WARNING_TIME, biteApproachSeconds } from "./fishing";
@@ -46,7 +46,7 @@ import {
   spotsOf,
 } from "./world";
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = SUBLOCATION_SAVE_VERSION;
 export type TravelMode = "sail" | "motor";
 export const gearList = (k: GearKind) => (k === "rod" ? RODS : k === "reel" ? REELS : k === "line" ? LINES : k === "hook" ? HOOKS : SONARS);
 export type Trip = { kind: "port"; port: PortId } | { kind: "loc"; loc: LocId; spot?: string };
@@ -273,9 +273,7 @@ export function migrateSave(raw: unknown): SaveData | null {
   s.quest = Number.isFinite(s.quest) ? s.quest : 0;
   if (!s.flags.includes("visit_bay")) s.flags.push("visit_bay");
   if (!s.flags.includes(`visit_${s.location}`)) s.flags.push(`visit_${s.location}`);
-  s.localPosition = normalizeLocalPosition(s.localPosition, s.spot);
-  s.waterPosition = normalizeWaterPosition(s.waterPosition,s.location,s.spot,s.localPosition);
-  s.spot = regionAt(s.location,s.waterPosition.x*waterWidth(s.location)).spot.id;
+  Object.assign(s, normalizeSublocationPosition(s));
   s.version = SAVE_VERSION;
   s.atPort = !!r.atPort && !!PORT_BY_ID[s.port];
   s.hook = Math.max(0, Math.min(HOOKS.length - 1, (s.hook as number) | 0));
@@ -297,9 +295,9 @@ export class Engine {
     this.navigationMode = false;
     this.navEmit = 0;
     this.returnToFishingAfterStop = false;
-    this.save.waterPosition = normalizeWaterPosition(this.save.waterPosition,this.save.location,this.save.spot,this.save.localPosition);
-    this.navigation = new LocalNavigation(this.save.waterPosition,waterWidth(this.save.location));
-    this.save.spot = regionAt(this.save.location,this.navigation.x).spot.id;
+    Object.assign(this.save, normalizeSublocationPosition(this.save));
+    this.save.version = SAVE_VERSION;
+    this.navigation = new LocalNavigation(this.save.localPosition!);
   }
   get navigationBlock(): string | null {
     return this.s.atPort ? "Сначала выйдите из порта" : this.phase !== "idle" ? "Сначала уберите снасть и закончите с рыбой" : null;
@@ -416,9 +414,9 @@ export class Engine {
 
   constructor(save?: SaveData) {
     this.save = save ?? newSave();
-    this.save.waterPosition = normalizeWaterPosition(this.save.waterPosition,this.save.location,this.save.spot,this.save.localPosition);
-    this.navigation = new LocalNavigation(this.save.waterPosition,waterWidth(this.save.location));
-    this.save.spot = regionAt(this.save.location,this.navigation.x).spot.id;
+    Object.assign(this.save, normalizeSublocationPosition(this.save));
+    this.save.version = SAVE_VERSION;
+    this.navigation = new LocalNavigation(this.save.localPosition!);
     this.initializeEventDirector();
     this.initializeAtmosphere();
   }
@@ -473,7 +471,7 @@ export class Engine {
     });
     atm.update(Math.max(0, dt));
     this.eventCtxExtra.loc = this.s.location;
-    this.eventCtxExtra.deep = this.loc.maxDepth > 100;
+    this.eventCtxExtra.deep = this.spot.maxDepth > 100;
     // События подстраиваются под точку, где реально стоит игрок, а не под акваторию целиком.
     const here = this.spot;
     this.eventCtxExtra.feature = here.feature ?? null;
@@ -569,7 +567,7 @@ export class Engine {
     return true;
   }
   cycleSonarMode() { return this.setSonarMode(nextSonarMode(this.s.sonarMode)); }
-  get maxDepth() { return Math.min(this.loc.maxDepth, this.line.value); }
+  get maxDepth() { return Math.min(this.spot.maxDepth, this.line.value); }
   get timeOfDay(): "night" | "twilight" | "day" {
     // Игровые окна для рыбы и событий остаются прежними; атмосферные сумерки
     // меняют только картинку, не правила клёва.
@@ -655,7 +653,7 @@ export class Engine {
 
   /** Cast coordinates share the fixed world with the boat and canonical seabed. */
   castNX(d = this.castDist) { return Math.max(.025, Math.min(.975, this.navigation.nx + this.navigation.heading * (70 + Math.max(0, Math.min(1, d)) * 230) / this.navigation.worldWidth)); }
-  bedAt(nx: number) { return waterBedAt(this.s.location,nx*this.navigation.worldWidth); }
+  bedAt(nx: number) { return sublocationBedAt(this.spot, nx); }
 
   subscribe(fn: () => void) {
     this.listeners.add(fn);
@@ -729,9 +727,9 @@ export class Engine {
     if (!this.navigationBlock) {
       const atmo = this.atmosphere.state;
       const calm = this.hasActiveEvent("calm");
-      const waves = atmo.waves * this.loc.waveMult * waterSwell(this.s.location, this.navigation.x) * (calm ? 0.25 : 1);
+      const waves = atmo.waves * this.loc.waveMult * (this.spot.swell ?? 1) * (calm ? 0.25 : 1);
       this.navigation.step(dt, this.boat, waves, (x) => {
-        const habitat = regionAt(this.s.location, x).spot;
+        const habitat = this.spot;
         return currentAt(habitat.feature, x, this.time, habitat.seed, atmo.wind, atmo.windDir);
       });
     }
@@ -742,18 +740,8 @@ export class Engine {
       this.cancelInput();
     }
     if (wasMoving) {
-      const previousSpot = this.s.spot;
-      const region=regionAt(this.s.location,this.navigation.x);
-      this.s.spot=region.spot.id;
-      if (previousSpot !== region.spot.id) {
-        const discovered = `explored_spot_${region.spot.id}`;
-        if (!this.s.flags.includes(discovered)) {
-          this.s.flags.push(discovered);
-          this.toast(`Новый ориентир: ${region.spot.name}`, "event", region.spot.desc);
-        }
-      }
-      this.s.waterPosition={location:this.s.location,x:this.navigation.nx,heading:this.navigation.heading};
-      this.s.localPosition = { spot: this.s.spot, x: region.nx, heading: this.navigation.heading };
+      this.s.localPosition = { spot: this.s.spot, x: this.navigation.nx, heading: this.navigation.heading };
+      this.s.waterPosition = toWaterPosition(this.s.location, this.s.localPosition);
       this.dirty = true;
       this.navEmit += dt;
       // Canvas movement stays on the frame loop; only the small navigation HUD
@@ -966,7 +954,7 @@ export class Engine {
     const tod = this.timeOfDay;
     const currentEv = this.hasActiveEvent("current");
     const bait = s.currentBait;
-    const spot = regionAt(s.location,this.castNX()*this.navigation.worldWidth).spot;
+    const spot = this.spot;
     const eventEffects = this.eventEffects;
     const eventLuck = Math.max(0, Math.min(2, eventEffects.luck));
     const res: { fish: FishDef; w: number }[] = [];
@@ -1022,7 +1010,7 @@ export class Engine {
   }
 
   sonarScan(bands = 18): SonarBand[] {
-    return scanSonarBands(this.loc.maxDepth, bands, (depth) =>
+    return scanSonarBands(this.spot.maxDepth, bands, (depth) =>
       this.candidates(depth).map(({ fish }) => ({
         id: fish.id,
         rarity: fish.rarity,
@@ -1671,13 +1659,16 @@ export class Engine {
   /** Время и стоимость поездки. Своим ходом — бесплатно, но в 2,2 раза дольше */
   tripQuote(t: Trip, mode: TravelMode) {
     const pt = this.tripPoint(t);
-    const base = this.travelMinutesTo(pt);
+    const local = t.kind === "loc" && !this.s.atPort && t.loc === this.s.location;
+    const base = local ? !t.spot || t.spot === this.s.spot ? 0 : LOCAL_TRAVEL_MINUTES : this.travelMinutesTo(pt);
     const motor = mode === "motor" && this.canMotor;
-    return { minutes: Math.round(motor || !this.canMotor ? base : base * 2.2), fuel: motor ? this.fuelTo(pt) : 0, hours: base / 60 };
+    const fuel = local ? base ? Math.round(this.boat.fuel / 3) : 0 : this.fuelTo(pt);
+    return { minutes: Math.round(motor || !this.canMotor ? base : base * 2.2), fuel: motor ? fuel : 0, hours: base / 60 };
   }
   tripBlock(t: Trip, mode: TravelMode): string | null {
     if (this.navigation.moving) return "Сначала остановите лодку";
     if (this.phase === "fight" || this.phase === "caught" || this.phase === "bite") return "Сначала закончите с рыбой";
+    if (t.kind === "loc" && t.spot !== undefined && SPOT_BY_ID[t.spot]?.loc !== t.loc) return "В этой акватории нет такого места";
     if (t.kind === "loc" && !this.isUnlocked(t.loc)) return "Акватория ещё не разведана";
     if (t.kind === "loc" && LOC_BY_ID[t.loc].boatTier > this.boat.tier) return "Нужно судно старшего класса";
     if (t.kind === "port" && !this.s.portsKnown.includes(t.port)) return "Порт ещё не открыт";
@@ -1701,11 +1692,11 @@ export class Engine {
     if (t.kind === "port") {
       this.s.port = t.port;
       this.s.atPort = true;
+      this.resetNavigation();
       this.refreshOrders();
     } else {
       this.arriveAt(t.loc, t.spot);
     }
-    this.resetNavigation();
     this.syncAtmosphere(0);
     this.fade = 0.6;
     this.markDirty();
@@ -1756,18 +1747,23 @@ export class Engine {
     return this.travel({ kind: "loc", loc: to, spot: spotId }, this.canMotor ? mode : "sail");
   }
 
-  private arriveAt(to: LocId, _spotId?: string) {
+  private arriveAt(to: LocId, spotId?: string) {
     const l = LOC_BY_ID[to];
     const changed = to !== this.s.location;
     this.s.location = to;
-    const sp = changed || SPOT_BY_ID[this.s.spot]?.loc !== to ? spotsOf(to)[0].id : this.s.spot;
-    if(changed){this.s.waterPosition=undefined;this.s.localPosition=undefined;}
+    const sp = spotId && SPOT_BY_ID[spotId]?.loc === to ? spotId : changed || SPOT_BY_ID[this.s.spot]?.loc !== to ? spotsOf(to)[0].id : this.s.spot;
+    if (changed || sp !== this.s.spot) {
+      this.s.waterPosition = undefined;
+      this.s.localPosition = normalizeLocalPosition(undefined, sp);
+    }
     this.s.spot = sp;
     this.resetNavigation();
     this.s.atPort = false;
     this.s.targetDepth = Math.min(this.s.targetDepth, this.maxDepth);
     if (changed) this.fixWeatherForClimate();
     if (!this.s.flags.includes(`visit_${to}`)) this.s.flags.push(`visit_${to}`);
+    const discovered = `explored_spot_${sp}`;
+    if (!this.s.flags.includes(discovered)) this.s.flags.push(discovered);
     const np = portOf(to);
     if (np && !this.s.portsKnown.includes(np.id)) {
       this.s.portsKnown.push(np.id);
@@ -1778,11 +1774,12 @@ export class Engine {
   }
 
 
-  moveSpot(id: string) {
-    const destination=regionDestination(this.s.location,id);
-    if(destination===null || this.paused || this.navigation.moving || this.navigationBlock)return false;
-    if(!this.setNavigationMode(true))return false;
-    return this.navigateTo(destination);
+  moveSpot(id: string, mode: TravelMode = "motor") {
+    if (id === this.s.spot || this.paused || this.navigationBlock) return false;
+    if (SPOT_BY_ID[id]?.loc !== this.s.location) return false;
+    const moved = this.travel({ kind: "loc", loc: this.s.location, spot: id }, this.canMotor ? mode : "sail");
+    if (moved) this.sfx.push("travel");
+    return moved;
   }
 
   // ─────────── market ───────────

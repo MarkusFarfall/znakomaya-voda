@@ -22,13 +22,13 @@ const active = (x = 0.3) => {
   s.atPort = false;
   s.boat = 2;
   s.boatsOwned = [0, 2];
-  s.waterPosition = { location: "bay", x, heading: 1 };
+  s.localPosition = { spot: s.spot, x, heading: 1 };
   const e = new Engine(s);
   e.paused = false;
   e.setNavigationMode(true);
   return e;
 };
-test("all 12 aquatories contain their former regions in one fixed-width world", () => {
+test("формат v3 сохраняет координаты всех 36 регионов для миграции", () => {
   assert.equal(LOCATIONS.length, 12);
   for (const loc of LOCATIONS) {
     const regions = waterRegions(loc.id);
@@ -128,27 +128,23 @@ test("malformed new positions are normalized on client and server", () => {
     1 - 240 / 7200,
   );
 });
-test("manual drive crosses a former boundary without teleport, fare, reset or fade", () => {
-  const e = active(2380 / 7200),
-    model = e.navigation,
-    money = e.s.money,
-    time = e.s.minutes;
-  const initialSpot = e.s.spot;
+test("ручной ход останавливается у края подлокации без смены места и платы", () => {
+  const e = active(0.89), model = e.navigation, money = e.s.money, spot = e.s.spot;
   e.steerNavigation(1);
   let last = e.navigation.x;
-  for (let i = 0; i < 240; i++) {
+  for (let i = 0; i < 600; i++) {
     e.update(1 / 60);
     assert.ok(e.navigation.x - last <= 2);
     last = e.navigation.x;
   }
-  assert.notEqual(e.s.spot, initialSpot);
-  assert.equal(e.s.spot, spotsOf("bay")[1].id);
+  assert.equal(e.s.spot, spot);
   assert.equal(e.navigation, model);
-  assert.equal(e.navigation.manual, 1);
+  assert.equal(e.navigation.manual, 0);
+  assert.equal(e.navigation.moving, false);
+  assert.equal(e.navigation.nx, 0.9);
   assert.equal(e.s.money, money);
-  assert.ok(e.s.minutes - time < 3);
   assert.equal(e.fade, 0);
-  assert.equal(e.s.waterPosition!.x, e.navigation.nx);
+  assert.equal(e.s.localPosition!.x, e.navigation.nx);
 });
 test("held arrows accelerate; release brakes and clears the artificial boundary target", () => {
   const e = active();
@@ -171,7 +167,7 @@ test("pointer/blur cancellation clears manual motion, but not an explicit destin
   assert.equal(e.navigation.target, null);
   e.navigateTo(0.8);
   e.cancelInput();
-  assert.equal(e.navigation.target, 0.8 * 7200);
+  assert.equal(e.navigation.target, 0.8 * 2400);
 });
 test("all deployed tackle phases reject held movement", () => {
   for (const phase of [
@@ -280,12 +276,12 @@ test("new settings default to arrows and explicit fishing buttons, with independ
     DEFAULT_SETTINGS.controls,
   );
 });
-test("a near-seam cast samples the neighboring habitat and the same world depth", () => {
-  const e = active(2350 / 7200);
+test("заброс у края остаётся в своей подлокации и следует её профилю дна", () => {
+  const e = active(0.89);
   e.setNavigationMode(false);
   const nx = e.castNX(1);
-  assert.ok(nx * 7200 > 2400);
-  assert.equal(e.bedAt(nx), waterBedAt("bay", nx * 7200));
+  assert.ok(nx <= 0.975);
+  assert.equal(e.bedAt(nx), e.spot.maxDepth * bedFrac(e.spot, nx));
 });
 
 test("cast and sonar HUD sample actual boat/cast positions, including left-facing seam casts", async () => {
@@ -301,7 +297,7 @@ test("cast and sonar HUD sample actual boat/cast positions, including left-facin
     },
   ) as CanvasRenderingContext2D;
   for (const heading of [-1, 1] as const) {
-    const e = active(2450 / 7200);
+    const e = active(0.5);
     e.setNavigationMode(false);
     e.navigation.heading = heading;
     e.s.sonar = 1;
@@ -327,7 +323,7 @@ test("cast and sonar HUD sample actual boat/cast positions, including left-facin
     e.phase = "charging";
     drawPower(f);
     assert.equal(samples.length, 52);
-    for (const nx of samples) assert.ok(Math.abs(nx - e.navigation.nx) < 0.08);
+    for (const nx of samples) assert.ok(Math.abs(nx - e.navigation.nx) <= 0.126);
     samples.length = 0;
     e.phase = "idle";
     drawSonar(f, e.sonarScan());
@@ -342,12 +338,13 @@ test("cast and sonar HUD sample actual boat/cast positions, including left-facin
   }
 });
 
-test('region choice at the cast endpoint controls fish preference weights',()=>{
-  const edge=active(2350/7200);edge.setNavigationMode(false);edge.castDist=1;
-  const neighbour=new Engine(migrateSave({...edge.s,waterPosition:{location:'bay',x:2700/7200,heading:1}})!);neighbour.castDist=1;
-  assert.notEqual(edge.spot.id,neighbour.spot.id);
-  assert.ok(edge.candidates(3).length>0);
-  assert.deepEqual(edge.candidates(3),neighbour.candidates(3));
+test('рыбные предпочтения принадлежат активной подлокации, а не соседнему региону', () => {
+  const edge = active(0.89); edge.setNavigationMode(false); edge.castDist = 1;
+  const centre = new Engine(migrateSave({ ...edge.s, localPosition: { spot: edge.s.spot, x: 0.5, heading: 1 } })!);
+  centre.castDist = 1;
+  assert.equal(edge.spot.id, centre.spot.id);
+  assert.ok(edge.candidates(3).length > 0);
+  assert.deepEqual(edge.candidates(3), centre.candidates(3));
 });
 test('internal shore envelopes meet at the horizon without tapering outer coastlines',async()=>{
   const {shoreEnvelope}=await import('../src/game/render/frame');

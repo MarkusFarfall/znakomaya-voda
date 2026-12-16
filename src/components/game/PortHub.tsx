@@ -4,7 +4,7 @@ import { useGameDialog } from "./Dialog";
 import { useState, type CSSProperties } from "react";
 import type { Engine, Trip } from "@/game/engine";
 import type { Building, Hotspot } from "@/game/render/port";
-import { BOATS, LOC_BY_ID, SEASONS, spotsOf } from "@/game/world";
+import { BOATS, LOC_BY_ID, SEASONS, SPOT_BY_ID, spotsOf } from "@/game/world";
 import { AccountBadge, type AccountState } from "./Account";
 import { Icon } from "./Icons";
 import { HarborGlyph, PORT_ACCENT } from "./PortIdentity";
@@ -46,7 +46,7 @@ function DepartSheet({ engine, onClose, onTravel, onMap }: { engine: Engine; onC
             <span className="min-w-0 flex-1">
               <span className="label-brass block">Вернуться</span>
               <span className="block font-serif text-[20px] leading-tight text-[#f1ebdd]">{LOC_BY_ID[s.location].name}</span>
-              <span className="block text-[11px] dim">Единая акватория · все ориентиры доступны по воде</span>
+              <span className="block text-[11px] dim">{SPOT_BY_ID[s.spot]?.name}</span>
             </span>
             <span className="num shrink-0 text-right text-[12px] muted">{fmtH(quote(last).minutes)}</span>
           </button>
@@ -61,7 +61,7 @@ function DepartSheet({ engine, onClose, onTravel, onMap }: { engine: Engine; onC
                 <span className="font-serif text-[18px] text-[#ece6d8]">{fog ? "Не разведано" : L.name}</span>
                 <span className="text-[11px] dim">{fog ? engine.unlockState(lid).reqs.filter((r) => !r.ok).map((r) => r.label).join(" · ") : locked ? `нужно судно класса ${L.boatTier + 1}` : `до ${L.maxDepth} м`}</span>
               </div>
-              <button disabled={locked} onClick={()=>onTravel({kind:"loc",loc:lid,spot:spotsOf(lid)[0].id})} className="cell cell-hover w-full p-3 text-left disabled:opacity-40"><span className="block text-[13px]">Выйти в акваторию</span><small className="dim">{spotsOf(lid).map(sp=>sp.name).join(" · ")}</small><span className="block num text-[11px] mt-2">{fmtH(quote({kind:"loc",loc:lid,spot:spotsOf(lid)[0].id}).minutes)}</span></button>
+              {spotsOf(lid).map((sp) => <button key={sp.id} disabled={locked} onClick={() => onTravel({ kind: "loc", loc: lid, spot: sp.id })} className="cell cell-hover mb-2 flex w-full items-center justify-between gap-3 p-3 text-left disabled:opacity-40"><span className="min-w-0"><span className="block text-[13px]">{sp.name}</span><small className="dim">до {sp.maxDepth} м</small></span><span className="num shrink-0 text-[11px]">{fmtH(quote({ kind: "loc", loc: lid, spot: sp.id }).minutes)}</span></button>)}
             </div>
           );
         })}

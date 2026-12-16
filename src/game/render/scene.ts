@@ -1,5 +1,5 @@
 import { horizontalView, navigationSpeed, worldNX } from "../navigation";
-import { waterWidth, waterSwell } from "../aquatory";
+import { localFriendPosition } from "../sublocations";
 import { sampleWave, waveAmplitudePx } from "../waterPhysics";
 import { AquatoryStream } from "./aquatoryStream";
 import { LocalWake } from "./localWake";
@@ -54,6 +54,7 @@ export class Scene {
   private readonly activeEventScratch: ActiveEvent[] = [];
   private readonly activeEventIds = new Set<string>();
   get streamedRegions(){return this.stream.residentIds;}
+  get terrainView() { return this.stream.view; }
   private bottomAt(f:Frame,x:number){return f.bedDepth?f.sY+f.depthPx(f.bedDepth(x)):this.bed.bedY(x);}
   camY = 0;
   cameraX = 0;
@@ -112,6 +113,30 @@ export class Scene {
   };
   private readonly boatFrame = {} as Frame;
 
+  dispose() {
+    this.stream.dispose();
+    this.boat3d?.dispose();
+    this.boat3d = null;
+    this.boatSource = null;
+    this.navigationInstance = null;
+    this.spotKey = "";
+    this.friendPresence = [];
+    this.ambient = [];
+    this.creatures = [];
+    this.schools = [];
+    this.rings = [];
+    this.bubbles = [];
+    this.sprays = [];
+    this.activeEventScratch.length = 0;
+    this.activeEventIds.clear();
+    this.fxBuffer = new EventFxBuffer();
+    this.localWake.reset();
+    this.sky = new SkyRenderer();
+    this.life = new AmbientLife();
+    this.land = new LandRenderer();
+    this.bed = new SeabedRenderer();
+  }
+
   setFriendPresence(snapshot: readonly LiveFriendPresence[], serverNow = new Date().toISOString()) {
     const receivedAt = Date.now();
     const serverTime = Date.parse(serverNow);
@@ -122,7 +147,7 @@ export class Scene {
     });
   }
 
-  /** Ширина экрана в CSS-пикселях. Отдельно от W: W — это ширина мира (7200). */
+  /** Ширина экрана в CSS-пикселях. Мир одной подлокации всегда 2400 px. */
   private screenW = 0;
 
   private init(W: number, H: number) {
@@ -152,7 +177,7 @@ export class Scene {
       windPx: atmo.wind * atmo.windDir * 26 * sc,
       sAt: f.waveY,
       // Реальная кромка грунта: подводные события не должны уходить «внутрь» дна.
-      bedAt: f.bedDepth ? (x: number) => sY + f.depthPx(f.bedDepth!(x / W)) : undefined,
+      bedAt: f.bedDepth ? (x: number) => sY + f.depthPx(f.bedDepth!(x)) : undefined,
       glow: (x, y, r, col, a) => glow(ctx, x, y, r, rgbHex(col), a),
       sun: { x: f.sunX, y: f.sunY }, moon: { x: f.moonX, y: f.moonY },
       rocks, capeX: viewX0 + viewW * (f.loc.land === "cliffs" ? 0.88 : 0.82), capeTop: hY,
@@ -164,7 +189,7 @@ export class Scene {
   render(ctx: CanvasRenderingContext2D, e: Engine, W: number, H: number, dt: number) {
     const screenW = W;
     this.screenW = screenW;
-    if (this.voyage === null) W = waterWidth(e.s.location);
+    if (this.voyage === null) W = e.navigation.worldWidth;
     this.init(W, H);
     this.t += dt;
     const t = this.t;
@@ -172,14 +197,22 @@ export class Scene {
     const changedPosition = this.navigationInstance !== e.navigation;
     this.navigationInstance = e.navigation;
     if (changedPosition) this.localWake.reset();
-    const changedSpot = this.spotKey !== loc.id;
+    const spotKey = `${loc.id}:${spot.id}`;
+    const changedSpot = this.spotKey !== spotKey;
     if (changedSpot) {
       this.localWake.reset();
-      this.spotKey = loc.id;
+      this.spotKey = spotKey;
+      this.camY = 0;
       this.ambient = [];
       this.creatures = [];
       this.schools = [];
       this.sonarT = 0;
+      this.rings = [];
+      this.bubbles = [];
+      this.sprays = [];
+      this.whaleX = -500;
+      this.life = new AmbientLife();
+      this.fxBuffer = new EventFxBuffer();
     }
     const atmo = e.atmosphere.state;
     const weather = e.weather;
@@ -198,7 +231,7 @@ export class Scene {
     const sc = clamp(Math.min(H / 900, W / 1150), 0.5, 1.25);
     const compact = screenW < 820 || H < 560, land = screenW >= H;
     const calm = this.activeEventIds.has("calm");
-    const localSwell = this.voyage === null ? waterSwell(loc.id, e.navigation.x) : (spot.swell ?? 1);
+    const localSwell = spot.swell ?? 1;
     const amp = waveAmplitudePx(atmo.waves, loc.waveMult, localSwell, atmo.wind, sc, calm);
 
     const top = rgbHex(atmo.palette.skyTop);
@@ -224,7 +257,7 @@ export class Scene {
     // камера
     const inWater = ["sinking", "waiting", "bite", "fight"].includes(e.phase) && !(e.hooked && e.hooked.jump > 0);
     const hookY = sY + depthPx(e.hookDepth);
-    const bedMaxPx = sY + depthPx(loc.maxDepth*1.05);
+    const bedMaxPx = sY + depthPx(spot.maxDepth * 1.05);
     const bottomCam=Math.max(0,sY+depthPx((this.voyage===null?e.bedAt(e.navigation.nx):spot.maxDepth)*1.05)-H*.73);
     const topRes = compact ? (land ? 64 : 118) : 210;
     const maxCam = Math.max(0, bedMaxPx - H * 0.73);
@@ -450,11 +483,13 @@ export class Scene {
       const ageMs = entry.ageAtReceiptMs + Math.max(0, now - entry.receivedAt);
       if (ageMs >= FRIEND_PRESENCE_TTL_MS) return [];
       const age = Math.max(0, Math.min(2.5, ageMs / 1000));
-      const x = clamp(presence.x + presence.velocity * age, 0, 1) * f.W;
+      const local = localFriendPosition(f.spot, presence.x, presence.velocity, age);
+      if (!local) return [];
+      const x = local.x * f.W;
       const sx = screenX(x);
       if (sx < -90 || sx > screenW + 90) return [];
       const boat = BOATS[presence.boat] ?? BOATS[0];
-      return [{ presence, x, sx, boat, speed: Math.abs(presence.velocity * f.W) / navigationSpeed(boat) }];
+      return [{ presence, x, sx, boat, speed: Math.abs(local.velocity * f.W) / navigationSpeed(boat) }];
     }).sort((a, b) => a.x - b.x);
 
     for (const { presence, x, sx, boat, speed } of visible) {

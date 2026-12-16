@@ -1,5 +1,4 @@
-import { normalizeWaterPosition, regionAt, waterWidth } from "@/game/aquatory";
-import { normalizeLocalPosition } from "@/game/navigation";
+import { normalizeSublocationPosition, SUBLOCATION_SAVE_VERSION } from "@/game/sublocations";
 import { normalizeSonarEnabled, normalizeSonarLevel, normalizeSonarMode } from "@/game/sonar";
 import { FISH_BY_ID } from "@/game/fish";
 import { EventDirector } from "@/game/events";
@@ -115,10 +114,10 @@ export function sanitizeSave(data: Record<string, unknown>, options: SanitizeOpt
     out.spot = spotsOf(spotLoc)[0].id;
     clamped.push("spot");
   }
-  if (out.localPosition !== undefined) out.localPosition = normalizeLocalPosition(out.localPosition, typeof out.spot === "string" ? out.spot : spotsOf(spotLoc)[0].id);
-  if(out.waterPosition!==undefined || out.localPosition!==undefined || out.spot!==undefined){
-    const position=normalizeWaterPosition(out.waterPosition,spotLoc,typeof out.spot==='string'?out.spot:spotsOf(spotLoc)[0].id,out.localPosition);
-    out.waterPosition=position;out.spot=regionAt(spotLoc,position.x*waterWidth(spotLoc)).spot.id;
+  if (out.waterPosition !== undefined || out.localPosition !== undefined || out.spot !== undefined) {
+    Object.assign(out, normalizeSublocationPosition({ ...out, location: spotLoc }));
+    // v1/v2 ещё требуют миграции старого флота в migrateSave; не скрываем её версию.
+    if (typeof out.version === "number" && out.version >= 3) out.version = SUBLOCATION_SAVE_VERSION;
   }
   if (out.wind !== undefined && (typeof out.wind !== "number" || !Number.isFinite(out.wind))) { out.wind = 0.3; clamped.push("wind"); }
 

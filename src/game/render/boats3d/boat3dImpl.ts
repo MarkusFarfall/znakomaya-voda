@@ -222,7 +222,12 @@ export class Boat3D {
   }
 
   dispose() {
-    // WebGL-сцена общая на игру — не трогаем её
+    this.on = false;
+    this.k = 0;
+    this.body = null;
+    this.frameSource = null;
+    this.sim.body = null as unknown as VesselBody;
+    // Один общий WebGL-контекст остаётся у пула игры и превью, не у этой сцены.
   }
 }
 

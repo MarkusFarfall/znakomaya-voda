@@ -64,7 +64,7 @@ npm run build                       # роуты, SSR, конфиг Next, шри
 | --- | --- |
 | `render/scene.ts` | собирает `Frame` на кадр, порядок отрисовки, камера, зум |
 | `render/frame.ts` | контракт «кадр ↔ мир»: `viewLeft`, `viewWidth`, `hY`, `sY`, `sc` |
-| `render/aquatoryStream.ts` | прогрузка акватории чанками по 600 px |
+| `render/aquatoryStream.ts` | только активная подлокация 2400 px; контракт чанков 600 px |
 | `render/sky.ts`, `cloudBank.ts` | небо, облака, светила, отражения облаков в воде |
 | `render/water.ts`, `localWake.ts` | вода, волны, кильватер, ватерлиния лодки |
 | `render/seabed.ts`, `seabedLandscape.ts` | дно, формы, тени-силуэты на дне |
@@ -173,3 +173,24 @@ npx tsx scripts/ambientspeed.ts             # темп фоновой жизни
 npx tsx scripts/fxspeed.ts                  # темп эффектов событий
 npx tsx scripts/worldsignature.ts           # подпись мира
 ```
+
+Актуальная система v4: одна акватория, три отдельные подлокации. Миграция,
+граница WebGL и проверки: [`docs/sublocations-and-webgl.md`](docs/sublocations-and-webgl.md).
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

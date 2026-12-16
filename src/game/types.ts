@@ -234,8 +234,9 @@ export interface ActiveEvent {
 }
 
 export interface SaveData {
-  /** Position only; an interrupted route never resumes on loading. */
+  /** Координаты v3 для совместимости протокола; игра использует localPosition. */
   waterPosition?: import("./aquatory").WaterPosition;
+  /** Только позиция: прерванный маршрут после загрузки не продолжается. */
   localPosition?: import("./navigation").LocalPosition;
   version: number;
   name: string;

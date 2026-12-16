@@ -1,0 +1,1117 @@
+{
+  "viewportsChecked": 72,
+  "errors": [],
+  "before": {
+    "loc": "bay",
+    "spot": "bay_pier",
+    "width": 720,
+    "height": 760,
+    "worldWidth": 7200,
+    "residents": [
+      0,
+      1
+    ],
+    "operations": 3091,
+    "localX": 0.75,
+    "depth": 8.454065642495316,
+    "cameraX": 1540,
+    "viewWidth": 720
+  },
+  "after": {
+    "loc": "bay",
+    "spot": "bay_pier",
+    "width": 720,
+    "height": 760,
+    "worldWidth": 2400,
+    "residents": [
+      0
+    ],
+    "operations": 3048,
+    "localX": 0.75,
+    "depth": 8.454065642495316,
+    "cameraX": 1540,
+    "viewWidth": 720
+  },
+  "measurements": [
+    {
+      "loc": "bay",
+      "spot": "bay_pier",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 1990,
+      "localX": 0.75,
+      "depth": 8.454065642495316,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "bay",
+      "spot": "bay_pier",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 4815,
+      "localX": 0.75,
+      "depth": 8.454065642495316,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "bay",
+      "spot": "bay_sand",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 2407,
+      "localX": 0.75,
+      "depth": 11.589715602719433,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "bay",
+      "spot": "bay_sand",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 5114,
+      "localX": 0.75,
+      "depth": 11.589715602719433,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "bay",
+      "spot": "bay_ridge",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 2133,
+      "localX": 0.75,
+      "depth": 17.616147191509818,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "bay",
+      "spot": "bay_ridge",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 5416,
+      "localX": 0.75,
+      "depth": 17.616147191509818,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "cape",
+      "spot": "cape_arch",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 2613,
+      "localX": 0.75,
+      "depth": 19.973376601471546,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "cape",
+      "spot": "cape_arch",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 5931,
+      "localX": 0.75,
+      "depth": 19.973376601471546,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "cape",
+      "spot": "cape_current",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 1821,
+      "localX": 0.75,
+      "depth": 31.247295177610997,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "cape",
+      "spot": "cape_current",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 3816,
+      "localX": 0.75,
+      "depth": 31.247295177610997,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "cape",
+      "spot": "cape_wall",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 1778,
+      "localX": 0.75,
+      "depth": 43.753964406519344,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "cape",
+      "spot": "cape_wall",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 4814,
+      "localX": 0.75,
+      "depth": 43.753964406519344,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "fjord",
+      "spot": "fjord_falls",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 2282,
+      "localX": 0.75,
+      "depth": 35.97161406913025,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "fjord",
+      "spot": "fjord_falls",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 5696,
+      "localX": 0.75,
+      "depth": 35.97161406913025,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "fjord",
+      "spot": "fjord_ice",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 1152,
+      "localX": 0.75,
+      "depth": 115.83603434442306,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "fjord",
+      "spot": "fjord_ice",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 1546,
+      "localX": 0.75,
+      "depth": 115.83603434442306,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "fjord",
+      "spot": "fjord_deep",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 1117,
+      "localX": 0.75,
+      "depth": 155.7778096956002,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "fjord",
+      "spot": "fjord_deep",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 1748,
+      "localX": 0.75,
+      "depth": 155.7778096956002,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "reef",
+      "spot": "reef_lagoon",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 2801,
+      "localX": 0.75,
+      "depth": 13.75394484483493,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "reef",
+      "spot": "reef_lagoon",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 6627,
+      "localX": 0.75,
+      "depth": 13.75394484483493,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "reef",
+      "spot": "reef_wreck",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 1965,
+      "localX": 0.75,
+      "depth": 35.56059524164892,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "reef",
+      "spot": "reef_wreck",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 4094,
+      "localX": 0.75,
+      "depth": 35.56059524164892,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "reef",
+      "spot": "reef_wall",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 1082,
+      "localX": 0.75,
+      "depth": 59.04093369647043,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "reef",
+      "spot": "reef_wall",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 3722,
+      "localX": 0.75,
+      "depth": 59.04093369647043,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "ocean",
+      "spot": "ocean_sargasso",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 944,
+      "localX": 0.75,
+      "depth": 102.9547683246014,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "ocean",
+      "spot": "ocean_sargasso",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 1292,
+      "localX": 0.75,
+      "depth": 102.9547683246014,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "ocean",
+      "spot": "ocean_seamount",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 889,
+      "localX": 0.75,
+      "depth": 209.61779386261398,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "ocean",
+      "spot": "ocean_seamount",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 1108,
+      "localX": 0.75,
+      "depth": 209.61779386261398,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "ocean",
+      "spot": "ocean_blue",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 772,
+      "localX": 0.75,
+      "depth": 389.7725671218006,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "ocean",
+      "spot": "ocean_blue",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 991,
+      "localX": 0.75,
+      "depth": 389.7725671218006,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "abyss",
+      "spot": "abyss_twilight",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 1017,
+      "localX": 0.75,
+      "depth": 935.981523381398,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "abyss",
+      "spot": "abyss_twilight",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 1236,
+      "localX": 0.75,
+      "depth": 935.981523381398,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "abyss",
+      "spot": "abyss_vents",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 1011,
+      "localX": 0.75,
+      "depth": 1505.2719475508104,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "abyss",
+      "spot": "abyss_vents",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 1230,
+      "localX": 0.75,
+      "depth": 1505.2719475508104,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "abyss",
+      "spot": "abyss_trench",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 1011,
+      "localX": 0.75,
+      "depth": 1980.3766283987993,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "abyss",
+      "spot": "abyss_trench",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 1230,
+      "localX": 0.75,
+      "depth": 1980.3766283987993,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "estuary",
+      "spot": "estuary_reeds",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 3702,
+      "localX": 0.75,
+      "depth": 4.510878435995346,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "estuary",
+      "spot": "estuary_reeds",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 6838,
+      "localX": 0.75,
+      "depth": 4.510878435995346,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "estuary",
+      "spot": "estuary_stilts",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 3269,
+      "localX": 0.75,
+      "depth": 7.569460844065419,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "estuary",
+      "spot": "estuary_stilts",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 5617,
+      "localX": 0.75,
+      "depth": 7.569460844065419,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "estuary",
+      "spot": "estuary_channel",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 2977,
+      "localX": 0.75,
+      "depth": 11.747776400835395,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "estuary",
+      "spot": "estuary_channel",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 5706,
+      "localX": 0.75,
+      "depth": 11.747776400835395,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "skerries",
+      "spot": "skerries_cottage",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 3498,
+      "localX": 0.75,
+      "depth": 11.05018379237277,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "skerries",
+      "spot": "skerries_cottage",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 6189,
+      "localX": 0.75,
+      "depth": 11.05018379237277,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "skerries",
+      "spot": "skerries_sound",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 3223,
+      "localX": 0.75,
+      "depth": 27.919989473908537,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "skerries",
+      "spot": "skerries_sound",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 5356,
+      "localX": 0.75,
+      "depth": 27.919989473908537,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "skerries",
+      "spot": "skerries_trough",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 2055,
+      "localX": 0.75,
+      "depth": 68.83446795268115,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "skerries",
+      "spot": "skerries_trough",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 3372,
+      "localX": 0.75,
+      "depth": 68.83446795268115,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "kelp",
+      "spot": "kelp_otters",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 3871,
+      "localX": 0.75,
+      "depth": 12.55915112943891,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "kelp",
+      "spot": "kelp_otters",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 7588,
+      "localX": 0.75,
+      "depth": 12.55915112943891,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "kelp",
+      "spot": "kelp_forest",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 4243,
+      "localX": 0.75,
+      "depth": 31.406814638509367,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "kelp",
+      "spot": "kelp_forest",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 6810,
+      "localX": 0.75,
+      "depth": 31.406814638509367,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "kelp",
+      "spot": "kelp_canyon",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 1872,
+      "localX": 0.75,
+      "depth": 135.26025582192483,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "kelp",
+      "spot": "kelp_canyon",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 2967,
+      "localX": 0.75,
+      "depth": 135.26025582192483,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "mangrove",
+      "spot": "mangrove_flats",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 2165,
+      "localX": 0.75,
+      "depth": 3.8264231584978576,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "mangrove",
+      "spot": "mangrove_flats",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 4913,
+      "localX": 0.75,
+      "depth": 3.8264231584978576,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "mangrove",
+      "spot": "mangrove_roots",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 2126,
+      "localX": 0.75,
+      "depth": 6.371439755339173,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "mangrove",
+      "spot": "mangrove_roots",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 4743,
+      "localX": 0.75,
+      "depth": 6.371439755339173,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "mangrove",
+      "spot": "mangrove_creek",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 2546,
+      "localX": 0.75,
+      "depth": 15.844053751976196,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "mangrove",
+      "spot": "mangrove_creek",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 6050,
+      "localX": 0.75,
+      "depth": 15.844053751976196,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "volcano",
+      "spot": "volcano_blacksand",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 2438,
+      "localX": 0.75,
+      "depth": 26.945157657984698,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "volcano",
+      "spot": "volcano_blacksand",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 4662,
+      "localX": 0.75,
+      "depth": 26.945157657984698,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "volcano",
+      "spot": "volcano_lava",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 1502,
+      "localX": 0.75,
+      "depth": 89.5190142312524,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "volcano",
+      "spot": "volcano_lava",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 2945,
+      "localX": 0.75,
+      "depth": 89.5190142312524,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "volcano",
+      "spot": "volcano_caldera",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 1993,
+      "localX": 0.75,
+      "depth": 421.9384766640181,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "volcano",
+      "spot": "volcano_caldera",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 2302,
+      "localX": 0.75,
+      "depth": 421.9384766640181,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "antarctic",
+      "spot": "ice_edge",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 2231,
+      "localX": 0.75,
+      "depth": 214.9882092343937,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "antarctic",
+      "spot": "ice_edge",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        0
+      ],
+      "operations": 2886,
+      "localX": 0.75,
+      "depth": 214.9882092343937,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "antarctic",
+      "spot": "ice_bergs",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 1988,
+      "localX": 0.75,
+      "depth": 468.70942766416493,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "antarctic",
+      "spot": "ice_bergs",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        1
+      ],
+      "operations": 2539,
+      "localX": 0.75,
+      "depth": 468.70942766416493,
+      "cameraX": 960,
+      "viewWidth": 1440
+    },
+    {
+      "loc": "antarctic",
+      "spot": "ice_polynya",
+      "width": 390,
+      "height": 844,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 2077,
+      "localX": 0.75,
+      "depth": 1169.1685043302052,
+      "cameraX": 1667.4,
+      "viewWidth": 390
+    },
+    {
+      "loc": "antarctic",
+      "spot": "ice_polynya",
+      "width": 1440,
+      "height": 900,
+      "worldWidth": 2400,
+      "residents": [
+        2
+      ],
+      "operations": 2543,
+      "localX": 0.75,
+      "depth": 1169.1685043302052,
+      "cameraX": 960,
+      "viewWidth": 1440
+    }
+  ]
+}

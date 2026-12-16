@@ -28,6 +28,7 @@ export class Boat3D {
   private failed = false;
   private retryAfter = 0;
   private enabled = false;
+  private generation = 0;
 
   setEnabled(enabled: boolean) {
     if (enabled && !this.enabled) this.failed = false;
@@ -45,22 +46,29 @@ export class Boat3D {
   }
 
   dispose() {
+    this.generation++;
+    this.enabled = false;
     this.implementation?.dispose();
+    this.implementation = null;
+    this.loading = null;
   }
 
   private ensureLoaded(): Promise<void> {
     if (this.implementation || this.loading) return this.loading ?? Promise.resolve();
     if (this.failed && Date.now() < this.retryAfter) return Promise.resolve();
     this.failed = false;
+    const generation = this.generation;
     this.loading = loadImplementation().then(({ Boat3D: Impl }) => {
+      if (generation !== this.generation || !this.enabled) return;
       this.implementation = new Impl();
       this.implementation.setEnabled(this.enabled);
     }).catch((error: unknown) => {
+      if (generation !== this.generation) return;
       this.failed = true;
       this.retryAfter = Date.now() + 5_000;
       console.warn("[3D] дополнительные ресурсы недоступны; остаёмся на 2D-модели", error);
     }).finally(() => {
-      this.loading = null;
+      if (generation === this.generation) this.loading = null;
     });
     return this.loading;
   }

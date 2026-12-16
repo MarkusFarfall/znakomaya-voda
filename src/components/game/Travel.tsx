@@ -164,6 +164,7 @@ export function TravelOverlay({ engine, trip, mode, onDone, quality = 1, model3d
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
+      scene.dispose();
       window.clearTimeout(doneTimer);
       window.removeEventListener("resize", resize);
     };

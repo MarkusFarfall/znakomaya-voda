@@ -59,25 +59,20 @@ test('currents change route speed but cannot drift a boat that has no destinatio
   assert.equal(idle.velocity, 0);
 });
 
-test('crossing into a new region records the discovery and only announces it once', () => {
+test('переход в новое место отмечает открытие один раз и не запускает лодку сам', () => {
   const save = newSave();
   save.atPort = false;
   save.spot = 'bay_pier';
-  save.waterPosition = { location: 'bay', x: (2400 - 2) / 7200, heading: 1 };
-  save.localPosition = { spot: 'bay_pier', x: (2400 - 2) / 2400, heading: 1 };
+  save.localPosition = { spot: 'bay_pier', x: 0.89, heading: 1 };
   const engine = new Engine(save);
   engine.paused = false;
-  engine.navigationMode = true;
-  engine.navigation.x = 2398;
-  engine.navigation.velocity = 26;
-  engine.navigation.target = 3000;
-  engine.update(0.1);
+  assert.equal(engine.moveSpot('bay_sand'), true);
   assert.equal(engine.s.spot, 'bay_sand');
   assert.ok(engine.s.flags.includes('explored_spot_bay_sand'));
-  assert.ok(engine.toasts.some(({ text }) => text.includes('Новый ориентир')));
+  assert.equal(engine.navigation.moving, false);
   const discovered = engine.s.flags.filter((flag) => flag === 'explored_spot_bay_sand').length;
-  engine.navigation.x = 2400;
-  engine.update(0.1);
+  assert.equal(engine.moveSpot('bay_pier'), true);
+  assert.equal(engine.moveSpot('bay_sand'), true);
   assert.equal(engine.s.flags.filter((flag) => flag === 'explored_spot_bay_sand').length, discovered);
 });
 

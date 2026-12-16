@@ -85,27 +85,26 @@ test("atlas previews use engine travel rules, including locks, hull tier and fis
     );
   }
 });
-test("merged aquatory has no separate point journey or charge", () => {
+test("карта различает места акватории и предлагает бесплатный переход без мотора", () => {
   const e = new Engine();
   e.paused = false;
-  e.s.atPort = false;
-  e.s.location = "bay";
-  const [first, second] = spotsOf("bay");
-  e.s.spot = first.id;
   e.s.boat = BOATS.findIndex((b) => b.fuel > 0);
-  e.s.money = 1;
-  const r = atlasRoute(e, { kind: "loc", id: "bay" }, second.id),
-    time = e.s.minutes,
-    money = e.s.money;
+  e.s.money = 0;
+  const second = spotsOf("bay")[1];
+  const r = atlasRoute(e, { kind: "loc", id: "bay" }, second.id);
+  const time = e.s.minutes;
   assert.equal(r.local, true);
-  assert.equal(r.here, true);
-  assert.equal(r.blocked, "Вы уже здесь");
-  const x = e.navigation.x;
-  assert.equal(e.moveSpot(second.id), true);
-  assert.equal(e.navigation.x, x);
-  assert.ok(e.navigation.target !== null);
+  assert.equal(r.here, false);
+  assert.equal(r.blocked, null);
+  assert.equal(r.motor.minutes, 20);
+  assert.ok(r.motor.fuel > 0);
+  assert.equal(r.sail.fuel, 0);
+  assert.ok(e.tripBlock(r.trip, "motor"));
+  assert.equal(e.moveSpot(second.id, "sail"), true);
+  assert.equal(e.s.spot, second.id);
+  assert.equal(e.navigation.target, null);
   assert.equal(e.s.minutes - time, r.sail.minutes);
-  assert.equal(money - e.s.money, r.sail.fuel);
+  assert.equal(e.s.money, 0);
 });
 test("a zero balance does not block a free own-power inter-location route", () => {
   const e = new Engine();

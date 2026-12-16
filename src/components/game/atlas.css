@@ -388,6 +388,13 @@
   background: #b9caad0a;
   border-color: #baa67855;
 }
+.atlas-spots .atlas-region[aria-pressed="true"],
+.atlas-spots .atlas-region:hover,
+.atlas-spots .atlas-region:focus-visible {
+  background: #b9caad0a;
+  border-color: #baa67888;
+  color: #ecdfc2;
+}
 .atlas-spots b {
   font-size: 12px;
   font-weight: 500;

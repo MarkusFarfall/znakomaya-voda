@@ -52,14 +52,9 @@ export function atlasRoute(engine: Engine, target: AtlasTarget, spot?: string) {
   const here =
     target.kind === "port"
       ? engine.s.atPort && engine.s.port === target.id
-      : local;
-  const sail = local
-    ? {
-        minutes: 0,
-        fuel: 0,
-      }
-    : engine.tripQuote(trip, "sail");
-  const motor = local ? sail : engine.tripQuote(trip, "motor");
+      : local && trip.kind === "loc" && trip.spot === engine.s.spot;
+  const sail = engine.tripQuote(trip, "sail");
+  const motor = engine.tripQuote(trip, "motor");
   const blocked = here
     ? "Вы уже здесь"
     : engine.tripBlock(trip, "sail");

@@ -654,12 +654,14 @@ export function WorldAtlas({
                   </span>
                 </div>
                 <div className="atlas-spots">
-                  <span className="atlas-eyebrow">ОРИЕНТИРЫ АКВАТОРИИ</span>
+                  <span className="atlas-eyebrow">ПОДЛОКАЦИИ АКВАТОРИИ</span>
                   {spots.map((sp) => (
-                    <div className="atlas-region"
+                    <button type="button" className="atlas-region"
                       key={sp.id}
                       aria-current={engine.s.location===sp.loc&&engine.s.spot===sp.id?"location":undefined}
-                      title="Соединены одной акваторией — плывите вдоль берега"
+                      aria-pressed={chosenSpot?.id === sp.id}
+                      onClick={() => setSpot(sp.id)}
+                      title="Выбрать место для перехода"
                     >
                       <span>
                         <b>{sp.name}</b>
@@ -669,7 +671,7 @@ export function WorldAtlas({
                         {sp.maxDepth}
                         <small> м</small>
                       </strong>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </>
@@ -735,7 +737,7 @@ export function WorldAtlas({
               <>
                 <div className="atlas-quote">
                   <span>
-                    {engine.canMotor && !route.local ? "Мотор" : "Переход"}
+                    {engine.canMotor ? "Мотор" : "Переход"}
                   </span>
                   <b>
                     {duration(
@@ -750,7 +752,7 @@ export function WorldAtlas({
                       : "бесплатно"}
                   </strong>
                 </div>
-                {engine.canMotor && !route.local && (
+                {engine.canMotor && (
                   <div className="atlas-quote muted">
                     <span>Своим ходом</span>
                     <b>{duration(route.sail.minutes)}</b>
@@ -773,7 +775,7 @@ export function WorldAtlas({
                 {!unlocked
                   ? "Нужно исследовать"
                   : (route.blocked ??
-                    (route.local ? "Вы уже здесь" : "Выбрать переход"))}
+                    "Выбрать переход")}
               </span>
               {!route.blocked && unlocked && <span>→</span>}
             </button>

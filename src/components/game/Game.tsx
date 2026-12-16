@@ -30,6 +30,8 @@ import { MobileFishing } from "./MobileFishing";
 import { SonarControls } from "./SonarControls";
 import { LocalNavigationPanel } from "./LocalNavigation";
 import { PortHub } from "./PortHub";
+import { toWaterPosition } from "@/game/sublocations";
+import { waterWidth } from "@/game/aquatory";
 
 const LazyLoading = () => <div className="zv-ui absolute inset-0 z-[70] flex items-center justify-center bg-[#02050a]/35" aria-busy="true"><span className="label">Открываем…</span></div>;
 const CatchModal = dynamic(() => import("./Panels").then((mod) => mod.CatchModal), { ssr: false, loading: LazyLoading });
@@ -59,6 +61,7 @@ export default function Game() {
   const [engine0] = useState(() => new Engine());
   const engineRef = useRef<Engine>(engine0);
   const [scene0] = useState(() => new Scene());
+  useEffect(() => () => scene0.dispose(), [scene0]);
   const sceneRef = useRef<Scene>(scene0);
   const [portScene0] = useState(() => new PortScene());
   const portSceneRef = useRef<PortScene>(portScene0);
@@ -448,10 +451,8 @@ export default function Game() {
       if (requestPending) return;
       const current = engineRef.current;
       const position = {
-        location: current.s.location,
-        x: current.navigation.nx,
-        heading: current.navigation.heading,
-        velocity: current.navigation.velocity / current.navigation.worldWidth,
+        ...toWaterPosition(current.s.location, { spot: current.s.spot, x: current.navigation.nx, heading: current.navigation.heading }),
+        velocity: current.navigation.velocity / waterWidth(current.s.location),
         boat: current.s.boat,
         activity: current.navigation.moving ? "sailing" as const : current.phase !== "idle" ? "fishing" as const : "drifting" as const,
       };
@@ -920,7 +921,7 @@ export default function Game() {
       {playing && (
         <>
           {!engine.s.atPort && !panel && !tripReq && !travelling && !settingsOpen && letter === null && !authOpen && !engine.lastCatch && !engine.lastFind && (
-            engine.navigationMode ? <LocalNavigationPanel engine={engine} scene={scene0} landscape={view.compact && view.land} mobile={mobileControls} controls={settings.controls} onSettings={() => setSettingsOpen(true)} /> : ["idle","waiting","sinking"].includes(engine.phase) &&
+            engine.navigationMode ? <LocalNavigationPanel engine={engine} scene={scene0} landscape={view.compact && view.land} mobile={mobileControls} controls={settings.controls} onSettings={() => setSettingsOpen(true)} onTravel={requestTrip} /> : ["idle","waiting","sinking"].includes(engine.phase) &&
             <button className="zv-ui navigation-entry" style={{bottom:controlReserve+12,right:58}} disabled={!!engine.navigationBlock} onClick={() => engine.setNavigationMode(true)} title={engine.navigationBlock ?? "Выбрать точку и плыть · N"}>
               <span aria-hidden="true">↔</span> Перемещение
               {!!engine.navigationBlock && <small>уберите снасть</small>}
@@ -1068,16 +1069,16 @@ export default function Game() {
                       <span className="flex items-center gap-2"><Icon name="map" size={14} />Карта акваторий</span>
                       <span className="text-[9px] normal-case tracking-normal muted">расстояние и топливо</span>
                     </button>
-                    <div className="label mt-4">Ориентиры акватории</div>
+                    <div className="label mt-4">Подлокации акватории</div>
                     <div className="mt-1">
                       {spotsOf(s.location).map((sp) => {
                         const on = s.spot === sp.id;
                         return (
-                          <div key={sp.id} aria-current={on?"location":undefined}  className={`flex min-w-0 w-full items-center gap-2 border-b border-[var(--line)] py-2.5 text-left text-[13px] ${on ? "text-[#f1ebdd]" : "muted"}`}>
+                          <button key={sp.id} type="button" aria-current={on?"location":undefined} disabled={on || busy} onClick={() => { setInfo(false); requestTrip({ kind: "loc", loc: s.location, spot: sp.id }); }} className={`flex min-w-0 w-full items-center gap-2 border-b border-[var(--line)] py-2.5 text-left text-[13px] disabled:cursor-default ${on ? "text-[#f1ebdd]" : "muted"}`}>
                             <span className={`h-1.5 w-1.5 shrink-0 rotate-45 ${on ? "bg-[var(--brass)]" : "border border-white/30"}`} />
                             <span className="min-w-0 flex-1 truncate">{sp.name}</span>
                             <span className={`num text-[11px] ${sp.maxDepth > engine.line.value ? "text-[var(--color-bad)]" : "dim"}`}>{sp.maxDepth} м</span>
-                          </div>
+                          </button>
                         );
                       })}
                     </div>

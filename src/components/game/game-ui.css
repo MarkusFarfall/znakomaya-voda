@@ -582,8 +582,10 @@
 .local-navigation .water-hold { width:46px; height:46px; min-width:44px; min-height:44px; border-radius:10px;
   border:1px solid #b5bc9b2e; background:#ffffff07; color:#e6cf9b; font-size:20px; }
 .local-navigation .water-hold.is-held, .local-navigation .water-hold:active { background:#d2c59a26; border-color:#e2c788; }
-.local-navigation__regions { position:relative; height:13px; margin-top:2px; font-size:9px; line-height:13px; color:#93a69e; }
-.local-navigation__regions span { position:absolute; top:0; max-width:34%; transform:translateX(-50%); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.local-navigation__regions { display:flex; gap:4px; margin-top:4px; font-size:9px; line-height:13px; color:#93a69e; }
+.local-navigation__regions button { flex:1; min-width:0; min-height:32px; padding:4px 2px; border-bottom:1px solid #93a69e33; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.local-navigation__regions button:hover:not(:disabled), .local-navigation__regions button:focus-visible { color:#f0d6a0; border-color:#d6ba7c; }
+.local-navigation__regions button:disabled:not(.is-current) { opacity:.4; }
 .local-navigation__regions .is-current { color:#e8ce94; }
 
 .local-navigation__actions { grid-area:actions; display:flex; align-items:center; gap:7px; }
