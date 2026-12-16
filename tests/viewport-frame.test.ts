@@ -14,6 +14,10 @@ import { EVENT_FX_MOTION_SCALE, FX_TABLE, type FxScene, type Layer } from "../sr
 import type { FxId, FxSpec, VisibleEvent } from "../src/game/events/types";
 import { ctxFromAtmosphere } from "../src/game/events";
 
+// Атмосфера без даты берёт реальную: зимой дождь на 58° честно становится снегом.
+// Фиксируем середину июля, чтобы тесты не зависели от календаря.
+const TEST_DATE = new Date(2025, 6, 15, 12, 0, 0);
+
 const LAYERS: Layer[] = ["sky", "horizon", "under", "surface", "front"];
 const H = 720;
 const VIEW_W = 1280;
@@ -52,7 +56,7 @@ function recorder() {
   return { ctx: ctx as unknown as CanvasRenderingContext2D, xs };
 }
 
-const atmo = new Atmosphere({ climate: "temperate", seed: 7 }).state;
+const atmo = new Atmosphere({ climate: "temperate", seed: 7, date: TEST_DATE }).state;
 
 function scene(ctx: CanvasRenderingContext2D, viewX0: number, t: number, glowX: number[] = []): FxScene {
   return {
@@ -201,7 +205,7 @@ test("floating event FX render after the opaque sea-band pass", () => {
 });
 
 test("event context carries the player's actual spot, not the whole aquatory", () => {
-  const atm = new Atmosphere({ climate: "ocean", seed: 11 });
+  const atm = new Atmosphere({ climate: "ocean", seed: 11, date: TEST_DATE });
   // Акватория «Бездна» целиком глубокая, но контекст обязан отражать точку под лодкой.
   const ctx = ctxFromAtmosphere(atm, { loc: "abyss", deep: true, feature: "sandbar", localDepth: 9 });
   assert.equal(ctx.loc, "abyss");

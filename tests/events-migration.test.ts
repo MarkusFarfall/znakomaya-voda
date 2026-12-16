@@ -8,6 +8,10 @@ import type { DirectorSave, LiveEvent } from "../src/game/events/types";
 import type { SaveData } from "../src/game/types";
 import { sanitizeSave } from "../src/lib/sanitize";
 
+// Атмосфера без даты берёт реальную: зимой дождь на 58° честно становится снегом.
+// Фиксируем середину июля, чтобы тесты не зависели от календаря.
+const TEST_DATE = new Date(2025, 6, 15, 12, 0, 0);
+
 test("legacy saves keep event progress and acquire a validated EventDirector state", () => {
   const raw = newSave();
   raw.minutes = 4_500;
@@ -83,14 +87,14 @@ test("event rolls now have long quiet intervals", () => {
   const first = director.save();
   assert.ok(first.next - startT >= 520 && first.next - startT < 1_160);
 
-  const atmosphere = new Atmosphere({ climate: "temperate", seed: 12 });
+  const atmosphere = new Atmosphere({ climate: "temperate", seed: 12, date: TEST_DATE });
   director.update(first.next, ctxFromAtmosphere(atmosphere, { loc: "bay" }));
   const next = director.save();
   assert.ok(next.next - next.T >= 520 && next.next - next.T <= 2_784);
 });
 
 test("event atmosphere inputs and render lists can reuse scratch objects safely", () => {
-  const atmosphere = new Atmosphere({ climate: "temperate", seed: 29 });
+  const atmosphere = new Atmosphere({ climate: "temperate", seed: 29, date: TEST_DATE });
   const input = {} as CtxInput;
   const first = ctxFromAtmosphere(atmosphere, { loc: "bay" }, input);
   const second = ctxFromAtmosphere(atmosphere, { loc: "reef", deep: true }, input);

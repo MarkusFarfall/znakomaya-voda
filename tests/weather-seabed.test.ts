@@ -15,6 +15,10 @@ import { portAtmosphere } from "../src/game/render/port";
 import type { Frame } from "../src/game/render/frame";
 import type { PF } from "../src/game/render/portFrame";
 
+// Атмосфера без даты берёт реальную: зимой дождь на 58° честно становится снегом.
+// Фиксируем середину июля, чтобы тесты не зависели от календаря.
+const TEST_DATE = new Date(2025, 6, 15, 12, 0, 0);
+
 const dry: WeatherKind[] = ["clear", "fair", "cloudy", "overcast", "fog"];
 const wet: WeatherKind[] = [
   "drizzle",
@@ -29,7 +33,7 @@ const wet: WeatherKind[] = [
 test("all wet → dry transitions stop rain, snow and new lightning immediately, even at dt=0", () => {
   for (const from of wet)
     for (const to of dry) {
-      const a = new Atmosphere({ seed: 42, climate: "temperate" });
+      const a = new Atmosphere({ seed: 42, climate: "temperate", date: TEST_DATE });
       a.setWeather(from, true);
       a.update(0);
       assert.ok(a.state.precip > 0);
@@ -45,7 +49,7 @@ test("all wet → dry transitions stop rain, snow and new lightning immediately,
     }
 });
 test("dry transition does not abruptly replace cloud cover, wind or wetness", () => {
-  const a = new Atmosphere({ seed: 42 });
+  const a = new Atmosphere({ seed: 42, date: TEST_DATE });
   a.setWeather("downpour", true);
   for (let i = 0; i < 60; i++) a.update(0.1);
   const cloud = a.state.cover,
@@ -60,7 +64,7 @@ test("dry transition does not abruptly replace cloud cover, wind or wetness", ()
   assert.equal(a.state.rain, 0);
 });
 test("squall precipitation is named honestly without rewriting the base gameplay weather", () => {
-  const a = new Atmosphere({ seed: 42, climate: "tropic" });
+  const a = new Atmosphere({ seed: 42, climate: "tropic", date: TEST_DATE });
   a.setWeather("overcast", true);
   a.update(20);
   const before = a.weatherId;
@@ -79,7 +83,7 @@ test("squall precipitation is named honestly without rewriting the base gameplay
   assert.equal(a.state.rain, 0);
 });
 test("rain at freezing point is labelled honestly: mixed slush, not a snowstorm", () => {
-  const a = new Atmosphere({ seed: 42, climate: "temperate" });
+  const a = new Atmosphere({ seed: 42, climate: "temperate", date: TEST_DATE });
   a.setWeather("rain", true);
   a.update(20);
   assert.equal(a.summary().weatherName, "Дождь");
@@ -101,7 +105,7 @@ test("rain at freezing point is labelled honestly: mixed slush, not a snowstorm"
 });
 
 test("cold squall reports snow and a dry snow-free label never carries residual flakes", () => {
-  const a = new Atmosphere({ seed: 42, climate: "polar" });
+  const a = new Atmosphere({ seed: 42, climate: "polar", date: TEST_DATE });
   a.setWeather("overcast", true);
   a.update(20);
   a.state.temp = -12;
@@ -417,7 +421,7 @@ test("freezing rain is rendered and labelled as snow, never as a snowstorm over 
   assert.ok(e.atmosphere.state.snow > 0.3);
 });
 test("snow forecast carried into warm weather falls as rain, not as summer snowflakes", () => {
-  const a = new Atmosphere({ seed: 42, climate: "temperate" });
+  const a = new Atmosphere({ seed: 42, climate: "temperate", date: TEST_DATE });
   a.setWeather("snow", true);
   a.update(60);
   a.state.temp = 12; // зимняя погода, но на улице тепло
@@ -429,7 +433,7 @@ test("snow forecast carried into warm weather falls as rain, not as summer snowf
   assert.equal(a.summary().icon, "🌧️");
 });
 test("blizzard keeps its own icon but reports a snow WeatherId, not a storm one", () => {
-  const a = new Atmosphere({ seed: 7, climate: "polar" });
+  const a = new Atmosphere({ seed: 7, climate: "polar", date: TEST_DATE });
   a.setWeather("blizzard" as never, true);
   a.update(30);
   a.state.temp = -14;
