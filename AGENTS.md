@@ -71,6 +71,7 @@ npm run build                       # роуты, SSR, конфиг Next, шри
 | `render/land.ts`, `lands2.ts` | берег, скалы, мыс, растительность |
 | `render/port*.ts`, `render/ports/*` | портовые сцены (экранные, без мировых координат) |
 | `render/boat.ts`, `boats/*`, `boats3d/*` | лодка в 2D и 3D (3D по умолчанию выключено) |
+| `fishDraw.ts`, `fish3d/*`, `fishDraw2d.ts` | рыба: 3D-модель (Three.js), запасной Canvas-рендер |
 | `render/hud.ts` | внутриигровой HUD |
 | `render/ambient.ts` | **фоновая жизнь горизонта**: суда, птицы, дельфины, косатка |
 | `render/eventFx.ts` | **события моря** из `EventDirector`, привязаны к лодке |

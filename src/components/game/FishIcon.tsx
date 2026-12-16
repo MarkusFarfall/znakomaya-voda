@@ -1,13 +1,13 @@
 'use client';
 
-// Те же пропсы, что у src/components/game/FishIcon.tsx оригинала — заменяется один в один
 import { useEffect, useRef } from 'react';
-import { drawFish } from '@/game/fishDraw';
+import { drawFish, fishRenderer3DActive } from '@/game/fishDraw';
+import { fishFrame3D } from '@/game/fish3d/FishRenderer';
 import type { FishDef, Variant } from '@/game/types';
 
 type Bounds = { x0: number; y0: number; x1: number; y1: number };
 
-/** Границы силуэта в единицах длины рыбы — считаются один раз на вид. */
+/** Границы силуэта запасного 2D-рендера в единицах длины рыбы — считаются один раз на вид. */
 const BOUNDS = new Map<string, Bounds>();
 let scratch: HTMLCanvasElement | null = null;
 
@@ -58,8 +58,13 @@ function measureBounds(fish: FishDef): Bounds {
   return res;
 }
 
-/** Размер и центр рыбы в рамке (общая логика для иконок и аквариума). */
-export function fishFrame(fish: FishDef, w: number, h: number) {
+/**
+ * Размер и центр рыбы в рамке (общая логика для иконок и аквариума).
+ * Для 3D-модели габариты известны точно из геометрии — рисовать рыбу ради замера не нужно.
+ * Замер по альфе нужен только запасному 2D-рендеру.
+ */
+export function fishFrame(fish: FishDef, w: number, h: number, variant: Variant | null = null) {
+  if (fishRenderer3DActive()) return fishFrame3D(fish, w, h, variant);
   const b = measureBounds(fish);
   const bw = Math.max(0.2, b.x1 - b.x0);
   const bh = Math.max(0.2, b.y1 - b.y0);
@@ -98,7 +103,7 @@ export function FishIcon({
     let raf = 0;
     const start = performance.now();
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const { L, cx, cy } = fishFrame(fish, size, h);
+    const { L, cx, cy } = fishFrame(fish, size, h, variant);
     const draw = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size, h);

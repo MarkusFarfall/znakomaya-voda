@@ -177,6 +177,16 @@ export function SettingsModal({
                   />
                 </OptRow>
                 <OptRow
+                  k="3D-модели рыб"
+                  hint="объёмные рыбы с шейдерами вместо рисунков; без WebGL включается запасной рисунок"
+                >
+                  <Toggle
+                    label="3D-модели рыб"
+                    on={settings.fish3d}
+                    onChange={(v) => set({ fish3d: v })}
+                  />
+                </OptRow>
+                <OptRow
                   k="3D-модели судов"
                   hint="объёмные корпуса с анимациями вместо рисунков; при смене — короткий переход"
                 >

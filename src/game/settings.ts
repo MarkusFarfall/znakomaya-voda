@@ -19,6 +19,8 @@ export interface Settings {
     precip: boolean;
   };
   model3d: boolean;
+  /** 3D-модели рыб (WebGL). Выключено — рыбы рисуются прежним Canvas-рендером. */
+  fish3d: boolean;
   /**
    * Версия схемы настроек. Нужна для одноразовых миграций значений по
    * умолчанию: у старых сохранений `model3d: true` записывалось как дефолт,
@@ -45,6 +47,9 @@ export const DEFAULT_SETTINGS: Settings = {
   // 3D-модель лодки — эффектная, но дорогая: по умолчанию выключена,
   // включается в настройках графики.
   model3d: false,
+  // Рыбы рисуются 3D-моделями через один общий WebGL-контекст; без WebGL
+  // (или при выключенной настройке) работает старый Canvas-рендер.
+  fish3d: true,
   version: SETTINGS_VERSION,
 };
 const record = (v: unknown): Record<string, unknown> =>
@@ -81,6 +86,7 @@ export function normalizeSettings(value: unknown): Settings {
     volume: num(a.volume, d.volume, 0, 1),
     zoom: num(a.zoom, d.zoom, 1, 2),
     model3d: version < SETTINGS_VERSION ? d.model3d : bool(a.model3d, d.model3d),
+    fish3d: bool(a.fish3d, d.fish3d),
     gfx: {
       refl: bool(g.refl, true),
       shafts: bool(g.shafts, true),

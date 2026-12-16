@@ -22,6 +22,7 @@ import { EventFeed } from "./EventFeed";
 import { DailyTracker, QuestTracker, XpBar } from "./JournalTrackers";
 import type { PortTab } from "./Panels";
 import { setBoat3dPref } from "@/game/render/boats3d/boat3d";
+import { setFishRenderer } from "@/game/fishDraw";
 import { ensureSprite } from "@/game/render/boats/sprites";
 import type { FriendsState } from "./friendsHook";
 import { useFriends } from "./friendsHook";
@@ -162,7 +163,7 @@ export default function Game() {
     const safeQuery = new URLSearchParams(window.location.search).get("safe") === "1";
     let safe = safeQuery;
     try { safe ||= localStorage.getItem("zv_safe_start") === "1"; } catch { /* query still works */ }
-    if (safe) st = { ...st, quality: 0, model3d: false, sound: false, music: false, gfx: { refl: false, shafts: false, caustics: false, foam: true, precip: false } };
+    if (safe) st = { ...st, quality: 0, model3d: false, fish3d: false, sound: false, music: false, gfx: { refl: false, shafts: false, caustics: false, foam: true, precip: false } };
     setSafeStart(safe);
     setSettingsState(st);
     audioRef.current.enabled = st.sound;
@@ -235,7 +236,8 @@ export default function Game() {
     portSceneRef.current.reflectionsEnabled = settings.gfx.refl;
     portSceneRef.current.quality = settings.quality;
     setBoat3dPref(settings.model3d);
-  }, [settings.zoom, settings.gfx, settings.model3d, settings.quality]);
+    setFishRenderer(settings.fish3d ? "auto" : "2d");
+  }, [settings.zoom, settings.gfx, settings.model3d, settings.fish3d, settings.quality]);
 
   // Один обработчик: колесо — глубина, Shift + колесо — камера. Не оба сразу.
   useEffect(() => {

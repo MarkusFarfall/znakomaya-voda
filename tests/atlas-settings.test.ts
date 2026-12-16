@@ -129,6 +129,13 @@ test("legacy settings without version reset the 3D model to off, keeping the res
   assert.equal(explicit.model3d, true);
 });
 
+test("fish3d defaults to on, an explicit off survives normalization and junk falls back to on", () => {
+  assert.equal(DEFAULT_SETTINGS.fish3d, true);
+  assert.equal(normalizeSettings({}).fish3d, true);
+  assert.equal(normalizeSettings({ version: SETTINGS_VERSION, fish3d: false }).fish3d, false);
+  assert.equal(normalizeSettings({ fish3d: "no" }).fish3d, true);
+});
+
 test("settings migration preserves false and zero, fills missing fields and never mutates defaults", () => {
   assert.deepEqual(normalizeSettings(null), DEFAULT_SETTINGS);
   assert.deepEqual(

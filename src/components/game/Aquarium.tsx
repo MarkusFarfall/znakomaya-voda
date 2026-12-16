@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { drawFish } from '@/game/fishDraw';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { drawFish, fishRenderer3DActive } from '@/game/fishDraw';
 import type { FishDef, Variant } from '@/game/types';
 import { LOC_WATER } from '@/game/codexData';
 import { fishFrame } from './FishIcon';
@@ -10,6 +10,8 @@ const hex = (h: string) => {
   const n = parseInt(h.slice(1, 7), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255] as const;
 };
+const noSubscribe = () => () => {};
+const clampN = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const mix = (a: readonly number[], b: readonly number[], t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
 
 /**
@@ -37,6 +39,28 @@ export function Aquarium({
   useEffect(() => {
     props.current = { fish, variant, silhouette, depth, animate };
   });
+  // «Покрутить рыбу»: смещение ракурса от штатного, после отпускания плавно возвращается в ноль
+  const turn = useRef({ yaw: 0, pitch: 0, drag: null as { x: number; y: number } | null });
+  const canTurn = useSyncExternalStore(noSubscribe, fishRenderer3DActive, () => false);
+  useEffect(() => {
+    turn.current.yaw = 0;
+    turn.current.pitch = 0;
+  }, [fish.id]);
+  const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!canTurn) return;
+    turn.current.drag = { x: e.clientX, y: e.clientY };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const t = turn.current;
+    if (!t.drag) return;
+    t.yaw = clampN(t.yaw + (e.clientX - t.drag.x) * 0.012, -1.25, 1.25);
+    t.pitch = clampN(t.pitch + (e.clientY - t.drag.y) * 0.01, -0.5, 0.9);
+    t.drag = { x: e.clientX, y: e.clientY };
+  };
+  const onUp = () => {
+    turn.current.drag = null;
+  };
 
   useEffect(() => {
     const cv = canvas.current!;
@@ -138,7 +162,14 @@ export function Aquarium({
         ctx.fillRect(x, y, 1.3, 1.3);
       }
       // рыба
-      const { L, cx, cy } = fishFrame(f, W, H * 0.86);
+      const tr = turn.current;
+      if (!tr.drag) {
+        // возврат к штатному ракурсу: экспонента по dt, не зависит от частоты кадров
+        const k = Math.exp(-dt * 3.2);
+        tr.yaw *= k;
+        tr.pitch *= k;
+      }
+      const { L, cx, cy } = fishFrame(f, W, H * 0.86, v);
       const bob = an ? Math.sin(t * 0.8) * H * 0.025 : 0;
       const drift = an ? Math.sin(t * 0.33) * W * 0.02 : 0;
       // мягкая тень под рыбой на мелководье
@@ -158,6 +189,8 @@ export function Aquarium({
         darken: dark * 0.55,
         glowBoost: 1 + dark,
         detail: 2,
+        yawOffset: tr.yaw,
+        pitchOffset: tr.pitch,
       });
       // виньетка
       const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75);
@@ -176,7 +209,22 @@ export function Aquarium({
 
   return (
     <div ref={wrap} className={`relative overflow-hidden ${className}`}>
-      <canvas ref={canvas} className="block" aria-hidden="true" />
+      <canvas
+        ref={canvas}
+        className={`block ${canTurn ? 'cursor-grab active:cursor-grabbing' : ''}`}
+        style={{ touchAction: 'pan-y' }}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        onDoubleClick={() => { turn.current.yaw = 0; turn.current.pitch = 0; }}
+        aria-hidden="true"
+      />
+      {canTurn && !silhouette && (
+        <span className="pointer-events-none absolute bottom-2 left-3 text-[10px] uppercase tracking-[0.16em] text-[rgba(230,240,245,0.45)]">
+          тяните, чтобы повернуть
+        </span>
+      )}
     </div>
   );
 }
