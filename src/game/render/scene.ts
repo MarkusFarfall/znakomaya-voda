@@ -1,3 +1,4 @@
+import {castArc} from '../casting';
 import { horizontalView, navigationSpeed, worldNX } from "../navigation";
 import { localFriendPosition } from "../sublocations";
 import { sampleWave, waveAmplitudePx } from "../waterPhysics";
@@ -1034,7 +1035,7 @@ export class Scene {
     if (e.phase === "casting") {
       const k = e.castT;
       const x = tip[0] + (bobX - tip[0]) * k;
-      const y = tip[1] + (bobWaveY - tip[1]) * k - Math.sin(k * Math.PI) * H * 0.18;
+      const y = tip[1] + (bobWaveY - tip[1]) * k - castArc(k) * H * (0.1 + 0.08 * e.castDist);
       ctx.beginPath();
       ctx.moveTo(tip[0], tip[1]);
       ctx.quadraticCurveTo((tip[0] + x) / 2, Math.min(tip[1], y) - 10, x, y);

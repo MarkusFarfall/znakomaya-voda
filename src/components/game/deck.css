@@ -1,0 +1,612 @@
+.deck-ui {
+  --edge: clamp(16px, 2.15vw, 42px);
+  --gold: #ffcf72;
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #09203950,
+    transparent 24%,
+    transparent 66%,
+    #00172288
+  );
+  font:
+    600 15px/1.25 Inter,
+    system-ui,
+    sans-serif;
+  color: #fffaf0;
+  font-variant-numeric: tabular-nums;
+}
+.deck-ui button {
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+  transition:
+    filter 0.16s,
+    scale 0.16s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: inherit;
+  font: inherit;
+}
+.deck-ui button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.deck-ui button:enabled:hover {
+  filter: brightness(1.22);
+  scale: 1.035;
+}
+.deck-ui button:active {
+  scale: 0.96;
+}
+.deck-ui button:focus-visible {
+  outline: 2px solid var(--gold);
+}
+.deck-ui small {
+  font-size: 12px;
+  color: #c5d5de;
+  font-weight: 500;
+  display: block;
+  margin-bottom: 4px;
+}
+.deck-ui svg {
+  flex: none;
+  stroke-width: 1.8;
+}
+.d-box {
+  background: linear-gradient(130deg, #132e40eb, #061c2de8);
+  border: 1px solid #e1f5ff45;
+  box-shadow:
+    0 4px 14px #04142c39,
+    inset 0 1px 1px #eef9ff14;
+  backdrop-filter: blur(14px);
+  border-radius: 18px;
+}
+.d-player,
+.d-options,
+.d-location,
+.deck-ui nav,
+.d-side,
+.d-tools,
+.d-center,
+.d-cooler,
+.d-note {
+  position: absolute;
+}
+.d-player,
+.d-options,
+.d-location {
+  top: var(--edge);
+}
+.d-player,
+.deck-ui nav,
+.d-tools {
+  left: var(--edge);
+}
+.d-side,
+.d-options,
+.d-cooler {
+  right: var(--edge);
+}
+.d-player {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.d-id {
+  padding: 8px 17px 9px 9px;
+  text-align: left;
+  min-width: 207px;
+}
+.d-info {
+  flex: 1;
+  min-width: 0;
+  max-width: 160px;
+}
+.d-info strong {
+  max-width: 100%;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.d-info small {
+  margin: 1px 0 6px;
+  font-size: 11px;
+  color: #cbdae2;
+}
+.d-face {
+  background: url(/skipper.jpg) center/cover;
+  border-radius: 100%;
+  width: 56px;
+  height: 56px;
+  border: 2px solid #fdd17d;
+  position: relative;
+  margin-right: 3px;
+}
+.d-face b {
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  border-radius: 50%;
+  background: #ffcb63;
+  color: #192638;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #12273a;
+}
+.d-track {
+  display: block;
+  height: 5px;
+  background: #ffffff27;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.d-track i {
+  display: block;
+  height: 100%;
+  background: #54dcc5;
+  border-radius: 9px;
+}
+.d-cash {
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px 9px 10px;
+  color: #ffda88;
+  margin-top: 2px;
+}
+.d-cash b {
+  border: 2px solid #ffde91;
+  background: #eda637;
+  border-radius: 100%;
+  width: 22px;
+  height: 22px;
+  text-align: center;
+  color: #95500b;
+  font-size: 14px;
+  line-height: 18px;
+}
+.d-location,
+.d-center,
+.d-note {
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+}
+.d-location button {
+  font-size: 17px;
+  letter-spacing: -0.35px;
+  padding: 13px 23px;
+  border-radius: 30px;
+}
+.d-location button svg:first-child,
+.d-location div svg:first-child {
+  color: var(--gold);
+}
+.d-location div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  margin-top: 7px;
+  padding: 6px 14px;
+  border-radius: 25px;
+  background: #102438a8;
+  text-shadow: 0 1px 3px #142639;
+}
+.d-location div span {
+  height: 12px;
+  width: 1px;
+  background: #ffffff55;
+  margin: 0 3px;
+}
+.d-options {
+  display: flex;
+  gap: 11px;
+}
+.d-options button,
+.d-side button,
+.d-buttons .d-box {
+  border-radius: 50%;
+  height: 48px;
+  width: 48px;
+}
+.d-options svg,
+.d-side svg {
+  width: 22px;
+}
+.deck-ui nav,
+.d-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  top: 47%;
+  transform: translateY(-50%);
+}
+.deck-ui nav button {
+  flex-direction: column;
+  gap: 6px;
+  text-shadow:
+    0 2px 4px #00172a,
+    0 0 10px #031829;
+  font-size: 13px;
+}
+.deck-ui nav span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 55px;
+  width: 55px;
+  border-radius: 17px;
+}
+.deck-ui nav svg {
+  width: 26px;
+  height: 26px;
+}
+.deck-ui nav i {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #112639;
+  background: #ffb641;
+  border-radius: 50%;
+  position: absolute;
+  right: 5px;
+  top: 5px;
+}
+.d-side {
+  gap: 12px;
+  top: 52%;
+}
+.d-center {
+  bottom: var(--edge);
+  gap: 10px;
+}
+.d-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.deck-ui .d-cast {
+  min-width: 246px;
+  min-height: 68px;
+  border-radius: 50px;
+  background: linear-gradient(#ffda7b, #ffaf35);
+  border: 2px solid #ffdf99;
+  color: #322512;
+  box-shadow:
+    0 4px 0 #bd661d,
+    0 8px 20px #00121fa6,
+    inset 0 2px #fff3b9;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  gap: 13px;
+}
+.d-center > small {
+  font-size: 12px;
+  text-shadow:
+    0 1px 5px #001427,
+    0 0 8px #001427;
+  color: white;
+  margin: 5px 0 0;
+}
+.d-status,
+.d-note {
+  padding: 11px 20px;
+  border-radius: 16px;
+  font-size: 14px;
+  text-align: center;
+}
+.d-status .d-track {
+  height: 7px;
+  margin-top: 8px;
+  width: 210px;
+}
+.d-note {
+  top: 21%;
+  white-space: normal;
+  width: max-content;
+  max-width: 75%;
+}
+.d-tools,
+.d-cooler {
+  bottom: calc(var(--edge) + 5px);
+  display: flex;
+  align-items: center;
+  text-align: left;
+  pointer-events: auto;
+}
+.d-tools > button,
+.deck-ui .d-cooler {
+  padding: 16px 19px;
+  font-size: 16px;
+  gap: 13px;
+}
+.d-tools > button + button {
+  position: relative;
+}
+.d-tools > button + button:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 60%;
+  width: 1px;
+  background: #ffffff31;
+}
+.d-tools > button svg:last-child,
+.d-cooler > svg {
+  opacity: 0.65;
+  margin-left: 4px;
+}
+.d-tools span {
+  max-width: 94px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aqua,
+.basket {
+  color: #78e3e0;
+}
+.d-cooler em {
+  font-style: normal;
+  color: #bcccd7;
+  font-size: 14px;
+}
+.d-tools section {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 12px);
+  width: 280px;
+  max-height: 55vh;
+  overflow: auto;
+  padding: 15px;
+  background: #0a2131f7;
+}
+.d-tools section header,
+.d-tools section > div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.d-tools header {
+  padding: 4px 0 12px;
+  color: var(--gold);
+}
+.d-tools section > button {
+  justify-content: flex-start;
+  padding: 9px 4px;
+  width: 100%;
+  font-size: 14px;
+  border-top: 1px solid #ffffff17;
+}
+.d-tools section b {
+  margin-left: auto;
+}
+.d-tools section input {
+  width: 100%;
+  accent-color: #ffbf56;
+}
+.d-tools section > div button {
+  padding: 9px;
+  background: #ffffff19;
+  border-radius: 10px;
+}
+@media (max-width: 1070px) {
+  .d-cash {
+    position: absolute;
+    top: calc(100% + 7px);
+    margin: 0;
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+  .d-tools > button,
+  .deck-ui .d-cooler {
+    padding: 13px 11px;
+    gap: 7px;
+  }
+  .d-tools > button svg:last-child {
+    display: none;
+  }
+  .deck-ui .d-cast {
+    min-width: 206px;
+    min-height: 59px;
+    font-size: 18px;
+  }
+}
+@media (max-width: 850px) {
+  .deck-ui {
+    --edge: 12px;
+  }
+  .d-id {
+    min-width: 0;
+    padding: 5px;
+  }
+  .d-face {
+    width: 43px;
+    height: 43px;
+  }
+  .d-info,
+  .d-tools > button svg:last-child,
+  .d-cooler > svg {
+    display: none;
+  }
+  .d-options {
+    gap: 6px;
+  }
+  .d-options button,
+  .d-side button {
+    width: 39px;
+    height: 39px;
+  }
+  .d-options svg,
+  .d-side svg {
+    width: 18px;
+  }
+  .d-location button {
+    font-size: 14px;
+    padding: 10px 13px;
+    gap: 6px;
+  }
+  .d-location div {
+    font-size: 11px;
+    padding: 4px 8px;
+    gap: 4px;
+  }
+  .deck-ui nav {
+    gap: 12px;
+    top: 45%;
+  }
+  .deck-ui nav span {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+  .deck-ui nav svg {
+    width: 21px;
+  }
+  .deck-ui nav button {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .d-tools > button,
+  .deck-ui .d-cooler {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .d-tools > button > svg,
+  .basket svg {
+    width: 22px;
+  }
+  .deck-ui small {
+    font-size: 10px;
+  }
+  .d-tools span {
+    max-width: 64px;
+  }
+  .d-cooler em {
+    font-size: 11px;
+  }
+}
+@media (max-width: 690px) and (orientation: portrait) {
+  .d-tools,
+  .deck-ui .d-cooler {
+    bottom: calc(101px + env(safe-area-inset-bottom));
+    border-radius: 14px;
+  }
+  .d-center {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .d-status {
+    margin-bottom: 68px;
+  }
+  .d-options {
+    flex-direction: column;
+  }
+  .d-side {
+    top: 46%;
+  }
+  .d-tools > button,
+  .deck-ui .d-cooler {
+    gap: 5px;
+    padding: 9px;
+  }
+  .d-cash {
+    padding: 4px 7px;
+  }
+  .d-location div {
+    margin-top: 6px;
+  }
+  .d-note {
+    top: 17%;
+  }
+}
+@media (max-height: 650px) {
+  .deck-ui {
+    --edge: 10px;
+  }
+  .deck-ui nav {
+    gap: 7px;
+    top: 50%;
+  }
+  .deck-ui nav span {
+    width: 41px;
+    height: 41px;
+  }
+  .deck-ui nav button {
+    font-size: 0;
+    gap: 0;
+  }
+  .d-side {
+    gap: 6px;
+  }
+  .d-cash,
+  .d-info,
+  .d-center > small {
+    display: none;
+  }
+  .d-id {
+    min-width: 0;
+    padding: 4px;
+  }
+  .d-face {
+    height: 42px;
+    width: 42px;
+  }
+  .d-tools > button,
+  .deck-ui .d-cooler {
+    padding: 7px;
+    font-size: 13px;
+  }
+  .d-status {
+    padding: 6px;
+  }
+  .deck-ui .d-cast {
+    min-height: 48px;
+    min-width: 168px;
+    font-size: 16px;
+  }
+  .d-tools > button > svg {
+    display: none;
+  }
+}
+
+.d-location button {
+  max-width: 46vw;
+  white-space: normal;
+}
+.deck-ui .d-status {
+  white-space: normal;
+  max-width: 60vw;
+}
+.d-side button:disabled {
+  opacity: 0.55;
+}
+@media (max-width: 500px) {
+  .d-location button {
+    max-width: 54vw;
+    font-size: 13px;
+  }
+  .d-location div {
+    font-size: 10px;
+  }
+  .d-tools > button span {
+    max-width: 57px;
+  }
+}

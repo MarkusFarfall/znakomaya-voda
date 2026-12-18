@@ -72,7 +72,7 @@ export function makeCanvas(w: number, h: number): AnyCanvas {
   c.height = Math.max(1, h | 0);
   return c;
 }
-export const ctx2d = (c: AnyCanvas) => c.getContext("2d") as CanvasRenderingContext2D;
+export const ctx2d = (c: AnyCanvas) => c.getContext("2d", { willReadFrequently: preferSoftwareCanvas() }) as CanvasRenderingContext2D;
 
 /**
  * Кеш градиентов.
@@ -176,3 +176,22 @@ export function lightPool(ctx: CanvasRenderingContext2D, x: number, y: number, r
 /** RAF timestamps can precede effect setup after an expensive WebGL warm-up. Never integrate backwards. */
 export const frameDeltaSeconds = (now: number, previous: number, max = 0.05) =>
   Math.max(0, Math.min(max, (now - previous) / 1000));
+
+// Эмуляция GPU через SwiftShader делает тысячи мелких операций старого
+// Canvas дороже обычной растеризации на CPU. Проверяем один раз, только
+// в браузере. Видеокарта и результат не сохраняются на устройстве.
+let preferCpu: boolean | undefined;
+export function preferSoftwareCanvas(): boolean {
+  if (typeof window === "undefined" || typeof WebGL2RenderingContext === "undefined") return true;
+  if (preferCpu !== undefined) return preferCpu;
+  const probe = document.createElement('canvas');
+  const gl = probe.getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+  if (!gl) return (preferCpu = true);
+  try {
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    preferCpu = !!info && /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+    return preferCpu;
+  } finally {
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+}

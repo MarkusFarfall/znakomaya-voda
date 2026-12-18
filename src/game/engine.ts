@@ -1,3 +1,4 @@
+import { launchCast } from './casting';
 import { LocalNavigation, normalizeLocalPosition } from "./navigation";
 import { depthToU, uToDepth } from "./depth";
 import { nextSonarMode, normalizeSonarEnabled, normalizeSonarLevel, normalizeSonarMode, scanSonarBands, sonarIsActive, SONAR_MODE_LABEL, type SonarBand, type SonarMode } from "./sonar";
@@ -373,6 +374,7 @@ export class Engine {
   power = 0;
   powerDir = 1;
   castDist = 0.5;
+  private flightTime = .75;
   castT = 0;
   hookDepth = 0;
   biteTimer = 0;
@@ -518,9 +520,8 @@ export class Engine {
   }
 
   chooseEvent(uid: number, choiceId: string) {
-    const outcome = this.eventDirector.choose(uid, choiceId);
-    if (outcome) this.persistEventDirector(true);
-    return outcome;
+    // handleEventMessage синхронно применяет и сохраняет исход.
+    return this.eventDirector.choose(uid, choiceId);
   }
 
   // ─────────── derived ───────────
@@ -779,7 +780,7 @@ export class Engine {
         if (this.power <= 0) { this.power = 0; this.powerDir = 1; }
         break;
       case "casting":
-        this.castT += dt / 0.75;
+        this.castT += dt / this.flightTime;
         if (this.castT >= 1) {
           this.castT = 1;
           this.phase = "sinking";
@@ -914,7 +915,10 @@ export class Engine {
 
   pointerUp() {
     if (this.phase === "charging") {
-      this.castDist = 0.15 + this.power * 0.85;
+      const a = this.atmosphere.state;
+      const flight = launchCast(this.power, a.wind * a.windDir * this.navigation.heading);
+      this.flightTime = flight.duration;
+      this.castDist = flight.distance;
       this.castT = 0;
       this.phase = "casting";
       this.sfx.push("cast");
@@ -930,6 +934,10 @@ export class Engine {
   }
 
   setBait(b: BaitId) {
+    if (this.phase !== 'idle') {
+      this.toast('Сначала смотайте снасть','info');
+      return;
+    }
     if (b !== "worm" && !(this.s.baits[b] ?? 0)) return;
     this.s.currentBait = b;
     this.markDirty();

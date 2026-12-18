@@ -1,6 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { SimulationClock } from '@/game/simulation';
+import { drawDeck } from '@/game/render/deck';
+import BaySurface from './BaySurface';
+import DeckHud from './DeckHud';
 import dynamic from "next/dynamic";
 import { DEFAULT_SETTINGS, normalizeSettings, type Settings } from "@/game/settings";
 import { GameAudio } from "@/game/audio";
@@ -14,7 +18,7 @@ import { AuthScreen } from "./AuthScreen";
 import { MILESTONES } from "@/game/world";
 import { CAM_MODES, Scene, type CamMode } from "@/game/render/scene";
 import { PortScene, type Building } from "@/game/render/port";
-import { frameDeltaSeconds, installCanvasGuards, setFonts } from "@/game/render/util";
+import { frameDeltaSeconds, installCanvasGuards, preferSoftwareCanvas, setFonts } from "@/game/render/util";
 import type { BaitId, SaveData } from "@/game/types";
 import { BAITS, PORT_BY_ID, SEASONS, WEATHER_INFO, spotsOf } from "@/game/world";
 import { BaitIcon, Icon, MoonIcon } from "./Icons";
@@ -47,12 +51,16 @@ const TravelOverlay = dynamic(() => import("./Travel").then((mod) => mod.TravelO
 const RestTransition = dynamic(() => import("./RestTransition").then((mod) => mod.RestTransition), { ssr: false, loading: LazyLoading });
 const FriendsModal = dynamic(() => import("./Friends").then((mod) => mod.FriendsModal), { ssr: false, loading: LazyLoading });
 
-const CAM_NAMES: Record<CamMode, string> = { auto: "авто", surface: "поверхность", hook: "за снастью", bottom: "дно" };
+const CAM_NAMES: Record<CamMode, string> = { auto: "с лодки", surface: "поверхность", hook: "за снастью", bottom: "дно" };
 const fmt = (n: number) => Math.round(n).toLocaleString("ru-RU");
 const SETTINGS_KEY = "zv_settings";
 
 
 type Boot = { state: "loading" } | { state: "auth" } | { state: "title"; save: SaveData | null };
+
+function isDeckView(e: Engine, camera: CamMode) {
+  return !e.s.atPort && !e.navigationMode && camera === 'auto';
+}
 
 export default function Game() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -364,6 +372,7 @@ export default function Game() {
     setCamModeState(m);
     try { localStorage.setItem("zv_cam", m); } catch { /* ignore */ }
   }, []);
+  const fallbackCamera = useCallback(()=>setCamMode('surface'),[setCamMode]);
   const cycleCam = useCallback(() => {
     const i = CAM_MODES.indexOf(sceneRef.current.camMode);
     const m = CAM_MODES[(i + 1) % CAM_MODES.length];
@@ -494,7 +503,7 @@ export default function Game() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { willReadFrequently: preferSoftwareCanvas() });
     if (!ctx) return;
     let raf: number | null = null;
     let loop: ((now: number) => void) | null = null;
@@ -518,10 +527,15 @@ export default function Game() {
         title.phase = "idle";
       } catch { title = null; }
     }
+    const clock = new SimulationClock();
     let titleAcc = 0;
     let titleInterval = 1 / 15;
-    sceneRef.current.quality = quality;
+    // Качество из настроек — потолок. Замедление оцениваем серией кадров,
+    // не реагируем на единичную загрузку текстур и пробуждение вкладки.
+    let pressure = 0, slow = 0, fast = 0;
+    let onDeck = isDeckView(engineRef.current, sceneRef.current.camMode);
     const resize = () => {
+      sceneRef.current.quality = Math.max(0,quality-pressure);
       W = canvas.clientWidth;
       H = canvas.clientHeight;
       // Ограничиваем число физических пикселей. На 4K-дисплее DPR=2 даёт
@@ -529,7 +543,8 @@ export default function Game() {
       // это заметно дороже, чем небольшой выигрыш в резкости.
       const requested = quality >= 2 ? Math.min(2, window.devicePixelRatio || 1) : quality === 1 ? Math.min(1.5, window.devicePixelRatio || 1) : 1;
       const budget = quality >= 2 ? 2_600_000 : quality === 1 ? 1_650_000 : 950_000;
-      const dpr = Math.max(0.75, Math.min(requested, Math.sqrt(budget / Math.max(1, W * H))));
+      const scale = pressure === 2 ? .56 : pressure === 1 ? .8 : 1;
+      const dpr = Math.max(.4, Math.min(requested, Math.sqrt(budget / Math.max(1, W * H))) * scale);
       canvas.width = Math.max(1, Math.floor(W * dpr));
       canvas.height = Math.max(1, Math.floor(H * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -595,8 +610,23 @@ export default function Game() {
         // Исключение в кадре раньше обрывало requestAnimationFrame навсегда:
         // игра замирала, а звук пропадал до перезагрузки страницы.
         try {
-          e.update(dt, elapsed);
+          const deckFrame = isDeckView(e, scene.camMode);
+          if (deckFrame !== onDeck) {
+            onDeck = deckFrame;
+            slow = fast = pressure = 0;
+            resize();
+          } else if (!deckFrame && !document.hidden && elapsed < 2) {
+            slow = elapsed > .05 ? slow + (elapsed > .12 ? 4 : 1) : Math.max(0, slow - 1);
+            fast = elapsed < .026 ? fast + 1 : 0;
+            if ((pressure < 2 && slow >= 12) || (pressure > 0 && fast >= 240)) {
+              pressure += slow >= 12 ? 1 : -1;
+              fast = slow = 0;
+              resize();
+            }
+          }
+          clock.advance(e, elapsed);
           if (e.s.atPort) portSceneRef.current.render(ctx, e, W, H, dt);
+          else if (deckFrame) drawDeck(ctx, e, W, H);
           else scene.render(ctx, e, W, H, dt);
           if (!sceneReadyRef.current) {
             sceneReadyRef.current = true;
@@ -616,7 +646,7 @@ export default function Game() {
               a.thunder(strike.dist, strike.power);
             }
             while (e.sfx.length) a.play(e.sfx.shift()!);
-            const under = Math.max(0, Math.min(1, (scene.camY - H * 0.05) / (H * 0.35)));
+            const under = isDeckView(e, scene.camMode) ? 0 : Math.max(0, Math.min(1, (scene.camY - H * 0.05) / (H * 0.35)));
             a.update(e, dt, under);
           } catch (err) {
             audioFails.current++;
@@ -642,6 +672,7 @@ export default function Game() {
 
   useEffect(() => {
     engineRef.current.paused = !playing || panel !== null || settingsOpen || letter !== null || authOpen !== null || boot.state === "auth" || engine.s.atPort || !!travelling || !!tripReq;
+    if (engineRef.current.paused) engineRef.current.cancelInput();
     if (engineRef.current.paused) engineRef.current.cancelInput();
     audioRef.current.setActive(playing);
     audioRef.current.setUiActive(boot.state !== "loading");
@@ -785,7 +816,8 @@ export default function Game() {
 
   const s = engine.s;
   const maxD = engine.maxDepth;
-  const cands = playing ? engine.candidates(Math.min(s.targetDepth, maxD)) : [];
+  const deck = playing && isDeckView(engine,camMode) && !travelling;
+  const cands = playing && !deck ? engine.candidates(Math.min(s.targetDepth, maxD)) : [];
   const newCands = cands.filter((c) => !s.codex[c.fish.id]).length;
   const found = Object.keys(s.codex).length;
   const rank = [...MILESTONES].reverse().find((m) => found >= m.count)?.title ?? "Новичок";
@@ -818,6 +850,7 @@ export default function Game() {
   return (
     <div data-zv-ready={boot.state !== "loading" ? "true" : undefined} className="relative h-dvh w-full select-none overflow-hidden bg-[#050a12] text-[#e6e1d6]" onPointerDownCapture={unlockAudio}>
       {safeStart && boot.state === "title" && !playing && <a href="/recover.html" className="absolute bottom-3 left-0 right-0 z-[80] text-center text-xs text-[#bfa777]">Безопасный запуск · восстановление</a>}
+      {deck && <BaySurface game={engine} low={quality===0} fallback={fallbackCamera}/>}
       <canvas
         ref={canvasRef}
         aria-busy={playing && !sceneReady}
@@ -920,6 +953,25 @@ export default function Game() {
 
       {playing && (
         <>
+          {deck && !panel && !tripReq && !settingsOpen && letter===null && !authOpen && engine.phase!=='caught' && (
+            <DeckHud game={engine} sound={settings.sound} mute={()=>setSettings({...settings,sound:!settings.sound})}
+              settings={()=>setSettingsOpen(true)} map={()=>openBuilding('map')} port={openPort}
+              camera={cycleCam} profile={()=>account.user?setAuthOpen('profile'):openPanel('journal')} panel={openPanel}/>
+          )}
+          <EventFeed
+            director={engine.eventDirector}
+            onChoose={(uid, choiceId) => engine.chooseEvent(uid, choiceId)}
+            onCue={(message) => {
+              if (message.type === "start" && ["legendary", "mythic"].includes(message.def.tier)) audio.play("legend");
+              else if (message.type === "outcome") audio.play("quest");
+              else if (message.type === "omen" || message.type === "start") audio.play("event");
+            }}
+            hidden={(!deck && buttonFishing) || engine.navigationMode || panel !== null || letter !== null || authOpen !== null || !!travelling || !!tripReq || (touch && engine.phase === "fight")}
+            compact={view.compact}
+            land={view.land}
+            port={engine.s.atPort}
+          />
+          {!deck && <>
           {!engine.s.atPort && !panel && !tripReq && !travelling && !settingsOpen && letter === null && !authOpen && !engine.lastCatch && !engine.lastFind && (
             engine.navigationMode ? <LocalNavigationPanel engine={engine} scene={scene0} landscape={view.compact && view.land} mobile={mobileControls} controls={settings.controls} onSettings={() => setSettingsOpen(true)} onTravel={requestTrip} /> : ["idle","waiting","sinking"].includes(engine.phase) &&
             <button className="zv-ui navigation-entry" style={{bottom:controlReserve+12,right:58}} disabled={!!engine.navigationBlock} onClick={() => engine.setNavigationMode(true)} title={engine.navigationBlock ?? "Выбрать точку и плыть · N"}>
@@ -1139,19 +1191,7 @@ export default function Game() {
             ))}
           </div>
 
-          <EventFeed
-            director={engine.eventDirector}
-            onChoose={(uid, choiceId) => engine.chooseEvent(uid, choiceId)}
-            onCue={(message) => {
-              if (message.type === "start" && ["legendary", "mythic"].includes(message.def.tier)) audio.play("legend");
-              else if (message.type === "outcome") audio.play("quest");
-              else if (message.type === "omen" || message.type === "start") audio.play("event");
-            }}
-            hidden={buttonFishing || engine.navigationMode || panel !== null || letter !== null || authOpen !== null || !!travelling || !!tripReq || (touch && engine.phase === "fight")}
-            compact={view.compact}
-            land={view.land}
-            port={engine.s.atPort}
-          />
+
 
           {!buttonFishing && !view.compact && !engine.s.atPort && !engine.navigationMode && (
             <>
@@ -1314,6 +1354,7 @@ export default function Game() {
           )}
 
           {buttonFishing&&!engine.navigationMode&&!engine.s.atPort&&!panel&&!tripReq&&!travelling&&!settingsOpen&&letter===null&&!authOpen&&!engine.lastCatch&&!engine.lastFind&&<MobileFishing engine={engine} controls={settings.controls} landscape={view.land&&view.compact}/>}
+          </>}
           {engine.phase === "caught" && engine.lastCatch && <CatchModal engine={engine} />}
           {engine.phase === "caught" && engine.lastFind && <FindModal engine={engine} />}
           {panel === "codex" && <Codex codex={engine.s.codex} onClose={closePanel} />}

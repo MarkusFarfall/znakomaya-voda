@@ -40,7 +40,7 @@ function OptRow({
 
 const QN = ["Низкое", "Среднее", "Высокое"];
 const CAMS = [
-  ["auto", "Авто"],
+  ["auto", "С лодки"],
   ["surface", "Поверхность"],
   ["hook", "За снастью"],
   ["bottom", "Дно"],
@@ -203,7 +203,7 @@ export function SettingsModal({
             <Sect name="Камера на рыбалке">
               <OptRow
                 k="Режим камеры"
-                hint="Авто следует за снастью. Дно — обзор рельефа с адаптацией экспозиции. Клавиша V меняет режим."
+                hint="С лодки — вид от первого лица. За снастью — погружение за крючком. Дно — обзор рельефа. Клавиша V меняет режим."
               >
                 <div className="seg flex w-full sm:w-56">
                   {CAMS.map(([id, n]) => (
@@ -220,7 +220,7 @@ export function SettingsModal({
               </OptRow>
               <OptRow
                 k="Приближение"
-                hint="камера подходит к лодке; Shift + колесо мыши над водой"
+                hint="боковые камеры: Shift + колесо мыши над водой"
               >
                 <input
                   type="range"

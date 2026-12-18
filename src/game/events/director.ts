@@ -144,6 +144,7 @@ export class EventDirector {
     liveSnapshot.length = 0;
     for (const l of this.live) liveSnapshot.push(l);
     for (const l of liveSnapshot) {
+      if (!this.live.includes(l)) continue;
       if (l.phase === 'omen' && T >= l.start) {
         l.phase = 'active';
         this.onStart(l);
@@ -263,6 +264,12 @@ export class EventDirector {
     if (i < 0) return;
     this.live.splice(i, 1);
     const def = this.byId[l.id];
+    // Отменённый предвестник не считается встречей и не создаёт цепочку.
+    if (l.phase === 'omen') {
+      delete this.cd[l.id];
+      this.emit({ type: 'end', live: l, def });
+      return;
+    }
     if (this.seen[l.id]) this.seen[l.id].last = this.T;
     for (const f of def.follow ?? []) {
       if (this.rnd() < f.chance) this.queue.push({ id: f.id, at: this.T + this.lerp(f.delay), from: l.id, seed: l.seed });
@@ -286,10 +293,6 @@ export class EventDirector {
   stop(uid: number) {
     const l = this.live.find((x) => x.uid === uid);
     if (!l) return;
-    if (l.phase === 'omen') {
-      l.phase = 'active';
-      this.onStart(l);
-    }
     l.end = this.T;
     this.finish(l);
   }

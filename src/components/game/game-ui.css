@@ -1237,3 +1237,16 @@
   .orders-level { display: flex; align-items: baseline; gap: 10px; text-align: left; }
   .orders-level .label { font-size: 9px; }
 }
+
+/* Общая палитра палубы, инвентаря, журнала и портовых диалогов. */
+.game-dialog-overlay { background: #0015288a; backdrop-filter: blur(9px); }
+.zv-ui .game-dialog { --brass: #ffc868; --brass-2: #ffda91; --line: #b7dbe826; --muted: #b0c5cf; background: linear-gradient(145deg,#153549,#091f30 60%,#071a29); border:1px solid #b5dfed4a; border-radius:22px; }
+.game-dialog .game-dialog-title { font-family:var(--font-text); font-size:clamp(21px,2.2vw,30px); font-weight:600; letter-spacing:-.03em; }
+.game-dialog .game-dialog-close { background:#ffffff0a; border:1px solid var(--line); border-radius:50%; }
+.game-dialog .btn,.game-dialog .seg,.game-dialog .field,.game-dialog .cell,.game-dialog .plate { border-radius:12px; }
+.game-dialog .btn { text-transform:none; font-size:13px; letter-spacing:.01em; font-weight:600; }
+.game-dialog .btn-solid { background:linear-gradient(#ffda83,#ffb442); color:#241d13; border-color:#ffda83; }
+.game-dialog .cell,.game-dialog .settings-section { background:#88caed09; border-color:#a2d3eb22; }
+.game-dialog .game-dialog-tabs .tab { text-transform:none; letter-spacing:0; font-size:13px; font-weight:600; border-radius:12px 12px 0 0; }
+.game-dialog .game-dialog-tabs .tab.on { color:#ffda91; background:#ffd58412; box-shadow:inset 0 -2px #ffc458; }
+@media(max-width:640px){.zv-ui .game-dialog{border-radius:16px}}
